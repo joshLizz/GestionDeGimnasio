@@ -1,0 +1,52 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Mi perfil</h1>
+</header>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando perfil" />
+}
+
+@if (entrenador(); as e) {
+  <section
+    class="max-w-2xl rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-labelledby="nombre-entrenador"
+  >
+    <div class="mb-4 flex items-center gap-3">
+      <mat-icon class="scale-150" aria-hidden="true">sports</mat-icon>
+      <div>
+        <h2 id="nombre-entrenador" class="m-0 text-lg font-medium">{{ e.nombre_completo }}</h2>
+        <p class="subtitulo">{{ e.nombre_disciplina }} · Usuario {{ username() }}</p>
+      </div>
+    </div>
+
+    <dl class="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div>
+        <dt class="subtitulo">Teléfono</dt>
+        <dd class="m-0">{{ e.telefono ?? 'Sin registrar' }}</dd>
+      </div>
+      <div>
+        <dt class="subtitulo">Certificación</dt>
+        <dd class="m-0">{{ e.certificacion ?? 'Sin registrar' }}</dd>
+      </div>
+      <div>
+        <dt class="subtitulo">Clases por semana</dt>
+        <dd class="m-0">{{ totalClases() }}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button matButton="filled" type="button" (click)="editar()">
+        <mat-icon>edit</mat-icon>
+        Editar teléfono y certificación
+      </button>
+      <button matButton="tonal" type="button" (click)="cambiarPassword()">
+        <mat-icon>lock_reset</mat-icon>
+        Cambiar contraseña
+      </button>
+    </div>
+  </section>
+} @else if (recurso.error()) {
+  <p class="estado estado-error whitespace-normal! p-3!" role="alert">
+    No se pudo cargar su perfil.
+  </p>
+}
