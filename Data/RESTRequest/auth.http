@@ -51,6 +51,14 @@ Content-Type: application/json
     "tkRef": "otro-token"
 }
 
+### Validar sesión vigente (sid = primeros 16 caracteres del sha256 del tkRef guardado)
+POST {{host}}/sesion/1
+Content-Type: application/json
+
+{
+    "sid": "0000000000000000"
+}
+
 ### Cambiar contraseña con la actual incorrecta
 PATCH {{host}}/password/6
 Content-Type: application/json

@@ -13,7 +13,16 @@ class Tokens {
         $now = time();
         $config = $this->container->get('config');
 
-        // perfil_id es el id del socio o del entrenador; el middleware de roles lo usa para limitar el acceso a datos propios
+        $payloadRef = [
+            'iss' => 'gimnasio-business',
+            'iat' => $now,
+            'sub' => (int) $credentials['id'],
+            'jti' => bin2hex(random_bytes(8)),
+        ];
+        $tkRef = JWT::encode($payloadRef, $config->key, 'HS256');
+
+        // perfil_id es el id del socio o del entrenador; el middleware de roles lo usa para limitar el acceso a datos propios.
+        // sid ata el token de acceso al token de refresco guardado, así al cerrar sesión o desactivar el usuario deja de servir
         $payload = [
             'iss' => 'gimnasio-business',
             'iat' => $now,
@@ -22,17 +31,12 @@ class Tokens {
             'username' => $credentials['username'],
             'rol_id' => (int) $credentials['rol_id'],
             'perfil_id' => isset($credentials['perfil_id']) ? (int) $credentials['perfil_id'] : null,
-        ];
-        $payloadRef = [
-            'iss' => 'gimnasio-business',
-            'iat' => $now,
-            'sub' => (int) $credentials['id'],
-            'jti' => bin2hex(random_bytes(8)),
+            'sid' => self::huella($tkRef),
         ];
 
         return [
             'token' => JWT::encode($payload, $config->key, 'HS256'),
-            'tkRef' => JWT::encode($payloadRef, $config->key, 'HS256'),
+            'tkRef' => $tkRef,
             'expira_en' => $config->jwt_ttl,
             'usuario' => [
                 'id' => (int) $credentials['id'],
@@ -42,6 +46,10 @@ class Tokens {
                 'nombre' => $credentials['nombre'] ?? $credentials['username'],
             ],
         ];
+    }
+
+    public static function huella(string $tkRef): string {
+        return substr(hash('sha256', $tkRef), 0, 16);
     }
 
     protected function saveRefreshToken(string $id, string $tkRef): ResponseInterface {

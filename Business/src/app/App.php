@@ -1,6 +1,7 @@
 <?php
 
 use Slim\Factory\AppFactory;
+use App\Middleware\SesionMiddleware;
 use DI\Container;
 use GuzzleHttp\Exception\TransferException;
 use JimTools\JwtAuth\Decoder\FirebaseDecoder;
@@ -18,6 +19,18 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 date_default_timezone_set('America/Costa_Rica');
 
+// Los errores se registran en el log del contenedor y nunca se envían en la respuesta
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+// Un aviso de PHP rompería el JSON y forzaría un 200; se convierte en excepción para que responda el manejador de errores
+set_error_handler(static function (int $nivel, string $mensaje, string $archivo, int $linea): bool {
+    if (!($nivel & (E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE))) {
+        return false;
+    }
+    throw new \ErrorException($mensaje, 0, $nivel, $archivo, $linea);
+});
+
 $container = new Container();
 
 $dotenv = Dotenv\Dotenv::createImmutable('/var/www/html');
@@ -31,6 +44,9 @@ $app->addRoutingMiddleware();
 
 require __DIR__ . '/routes.php';
 require __DIR__ . '/config.php';
+
+// Se registra antes que el JWT para ejecutarse después de él, cuando el token ya fue decodificado
+$app->add(new SesionMiddleware($container));
 
 $app->add(new JwtAuthentication(
     new Options(isSecure: false),

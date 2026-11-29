@@ -15,6 +15,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('/credentials', Auth::class . ':credentials');
         $endpoint->put('/tkref/{id}', Auth::class . ':updateTokenRef');
         $endpoint->post('/verify_token/{id}', Auth::class . ':verifyToken');
+        $endpoint->post('/sesion/{id}', Auth::class . ':sesion');
         $endpoint->patch('/password/{id}', Auth::class . ':changePassword');
     });
 

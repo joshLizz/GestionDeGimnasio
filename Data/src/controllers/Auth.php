@@ -69,6 +69,31 @@ final class Auth
         return $this->json($response, $user !== null ? $this->datosSesion($user) : [], $user !== null ? 200 : 401);
     }
 
+    public function sesion(Request $request, Response $response, array $args): Response {
+        $body = json_decode((string) $request->getBody(), true);
+        $sid = is_array($body) && is_string($body['sid'] ?? null) ? $body['sid'] : '';
+
+        $this->container->get('eloquent');
+        $user = User::find($args['id'] ?? null);
+
+        // El sid es la huella del token de refresco vigente; si se cerró sesión, se rotó o se borró, ya no coincide
+        $vigente = $user !== null
+            && (bool) $user->activo
+            && $sid !== ''
+            && is_string($user->tkRef)
+            && $user->tkRef !== ''
+            && hash_equals(substr(hash('sha256', $user->tkRef), 0, 16), $sid);
+
+        if (!$vigente) {
+            return $this->json($response, ['error' => 'Sesión no vigente.'], 401);
+        }
+
+        return $this->json($response, [
+            'id' => (int) $user->id,
+            'rol_id' => (int) $user->rol_id,
+        ], 200);
+    }
+
     public function changePassword(Request $request, Response $response, array $args): Response {
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];

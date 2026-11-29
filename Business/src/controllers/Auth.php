@@ -21,8 +21,8 @@ final class Auth extends Tokens
     public function login(Request $request, Response $response): Response {
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
-        $username = trim((string) ($data['username'] ?? ''));
-        $password = (string) ($data['password'] ?? '');
+        $username = is_string($data['username'] ?? null) ? trim($data['username']) : '';
+        $password = is_string($data['password'] ?? null) ? $data['password'] : '';
 
         if ($username === '' || $password === '') {
             return $this->json($response, [
