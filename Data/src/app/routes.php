@@ -93,6 +93,22 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Rutina::class . ':delete');
     });
 
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Usuario::class . ':filter');
+        $endpoint->get('[/{id}]', Usuario::class . ':read');
+        $endpoint->post('', Usuario::class . ':create');
+        $endpoint->patch('/estado/{id}', Usuario::class . ':updateEstado');
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword');
+    });
+
+    $api->group('/reportes', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/dashboard', Reporte::class . ':dashboard');
+        $endpoint->get('/ingresos', Reporte::class . ':ingresos');
+        $endpoint->get('/membresias', Reporte::class . ':membresias');
+        $endpoint->get('/asistencia', Reporte::class . ':asistencia');
+        $endpoint->get('/ocupacion', Reporte::class . ':ocupacion');
+    });
+
     $api->get('/disciplinas[/{id}]', Catalogo::class . ':readDisciplinas');
     $api->get('/ejercicios[/{id}]', Catalogo::class . ':readEjercicios');
 });

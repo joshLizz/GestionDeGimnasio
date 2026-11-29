@@ -1,0 +1,31 @@
+@host = http://localhost:8081/api/reportes
+
+### Dashboard
+GET {{host}}/dashboard
+
+### Ingresos de los ultimos 90 dias
+GET {{host}}/ingresos
+
+### Ingresos por rango
+GET {{host}}/ingresos?desde=2026-09-01&hasta=2026-11-30
+
+### Ingresos de un plan
+GET {{host}}/ingresos?desde=2026-09-01&hasta=2026-11-30&plan_id=1
+
+### Estado de membresias a hoy
+GET {{host}}/membresias
+
+### Estado de membresias a una fecha de corte
+GET {{host}}/membresias?fecha_corte=2026-10-15
+
+### Asistencia por dia, hora y dia de la semana
+GET {{host}}/asistencia?desde=2026-11-01&hasta=2026-11-30
+
+### Ocupacion de clases
+GET {{host}}/ocupacion?desde=2026-11-01&hasta=2026-11-30
+
+### Ocupacion filtrada por disciplina
+GET {{host}}/ocupacion?desde=2026-11-01&hasta=2026-11-30&disciplina_id=1
+
+### Rango invalido
+GET {{host}}/ingresos?desde=2026-11-30&hasta=2026-11-01

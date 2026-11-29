@@ -1,0 +1,65 @@
+@host = http://localhost:8081/api/usuarios
+
+### Listar usuarios
+GET {{host}}
+
+### Buscar usuario por id
+GET {{host}}/1
+
+### Filtrar entrenadores
+GET {{host}}/filter/0/20?rol_id=2
+
+### Filtrar por nombre y estado
+GET {{host}}/filter/0/20?nombre=mora&activo=1
+
+### Crear administrador
+POST {{host}}
+Content-Type: application/json
+
+{
+    "username": "recepcion",
+    "password": "Recepcion2026",
+    "nombre_completo": "Recepción Turno Tarde"
+}
+
+### Crear con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "username": "",
+    "password": "123",
+    "nombre_completo": ""
+}
+
+### Desactivar usuario
+PATCH {{host}}/estado/7
+Content-Type: application/json
+
+{
+    "activo": false
+}
+
+### Activar usuario
+PATCH {{host}}/estado/7
+Content-Type: application/json
+
+{
+    "activo": true
+}
+
+### Desactivar al unico administrador
+PATCH {{host}}/estado/1
+Content-Type: application/json
+
+{
+    "activo": false
+}
+
+### Restablecer contrasena
+PATCH {{host}}/reset-password/7
+Content-Type: application/json
+
+{
+    "password": "NuevaClave2026"
+}
