@@ -1,0 +1,116 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Socios</h1>
+    <p class="subtitulo">{{ lista.total() }} socios encontrados</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button
+      matButton="tonal"
+      type="button"
+      (click)="exportar()"
+      [disabled]="lista.filas().length === 0"
+    >
+      <mat-icon>picture_as_pdf</mat-icon>
+      Exportar PDF
+    </button>
+    <button matButton="filled" type="button" (click)="nuevo()">
+      <mat-icon>person_add</mat-icon>
+      Nuevo socio
+    </button>
+  </div>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <input matInput [formField]="filtro.nombre" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Cédula</mat-label>
+    <input matInput [formField]="filtro.cedula" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Membresía</mat-label>
+    <mat-select [formField]="filtro.membresia">
+      <mat-option value="">Todas</mat-option>
+      <mat-option value="Activa">Activa</mat-option>
+      <mat-option value="Inactiva">Sin membresía vigente</mat-option>
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<app-tabla-paginada [datos]="lista" etiqueta="Paginación de socios">
+  <table mat-table [dataSource]="lista.filas()" class="tabla">
+    <ng-container matColumnDef="cedula">
+      <th mat-header-cell *matHeaderCellDef>Cédula</th>
+      <td mat-cell *matCellDef="let socio">{{ socio.cedula }}</td>
+    </ng-container>
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let socio">
+        <a [routerLink]="[socio.id]">{{ socio.nombre_completo }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="telefono">
+      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+      <td mat-cell *matCellDef="let socio">{{ socio.telefono ?? '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="membresia">
+      <th mat-header-cell *matHeaderCellDef>Membresía</th>
+      <td mat-cell *matCellDef="let socio">
+        <span
+          class="estado"
+          [class.estado-ok]="socio.membresia_estado === 'Activa'"
+          [class.estado-neutro]="socio.membresia_estado !== 'Activa'"
+        >
+          {{ socio.membresia_estado === 'Activa' ? 'Activa' : 'Sin membresía' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acceso">
+      <th mat-header-cell *matHeaderCellDef>Acceso</th>
+      <td mat-cell *matCellDef="let socio">
+        <span class="estado" [class.estado-ok]="socio.activo" [class.estado-error]="!socio.activo">
+          {{ socio.activo ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="acciones">
+        <span class="sr-only">Acciones</span>
+      </th>
+      <td mat-cell *matCellDef="let socio" class="acciones">
+        <button
+          matIconButton
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Acciones de ' + socio.nombre_completo"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <a mat-menu-item [routerLink]="[socio.id]">
+            <mat-icon>visibility</mat-icon>
+            <span>Ver detalle</span>
+          </a>
+          <button mat-menu-item type="button" (click)="editar(socio)">
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+          <button mat-menu-item type="button" (click)="cambiarAcceso(socio, !socio.activo)">
+            <mat-icon>{{ socio.activo ? 'person_off' : 'person_check' }}</mat-icon>
+            <span>{{ socio.activo ? 'Desactivar acceso' : 'Activar acceso' }}</span>
+          </button>
+          <button mat-menu-item type="button" (click)="eliminar(socio)">
+            <mat-icon>delete</mat-icon>
+            <span>Eliminar</span>
+          </button>
+        </mat-menu>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</app-tabla-paginada>
