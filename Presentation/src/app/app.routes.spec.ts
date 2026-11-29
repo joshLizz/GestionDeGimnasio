@@ -59,4 +59,20 @@ describe('rutas de la app', () => {
       '/reportes',
     ]);
   });
+
+  it('el socio entra a su inicio y su menú no incluye reportes', async () => {
+    iniciarComo(Roles.Socio);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    expect(router.url).toBe('/socio/inicio');
+    expect(menuDelRol(routes, Roles.Socio).map((o) => o.ruta)).toEqual([
+      '/socio/inicio',
+      '/socio/checkin',
+      '/socio/horario',
+      '/socio/reservas',
+      '/socio/rutina',
+      '/socio/historial',
+      '/socio/perfil',
+    ]);
+  });
 });

@@ -143,7 +143,55 @@ export const routes: Routes = [
     path: 'socio',
     canActivate: [authGuard],
     data: { roles: [Roles.Socio] },
-    children: [],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      {
+        path: 'inicio',
+        title: 'Inicio · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Inicio', icono: 'home' } },
+        loadComponent: () => import('./components/socio/inicio/inicio').then((m) => m.Inicio),
+      },
+      {
+        path: 'checkin',
+        title: 'Registrar entrada · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Registrar entrada', icono: 'how_to_reg' } },
+        loadComponent: () => import('./components/socio/checkin/checkin').then((m) => m.Checkin),
+      },
+      {
+        path: 'horario',
+        title: 'Horario · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Horario', icono: 'calendar_month' } },
+        loadComponent: () => import('./components/socio/horario/horario').then((m) => m.Horario),
+      },
+      {
+        path: 'reservas',
+        title: 'Mis reservas · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Mis reservas', icono: 'event_available' } },
+        loadComponent: () =>
+          import('./components/socio/mis-reservas/mis-reservas').then((m) => m.MisReservas),
+      },
+      {
+        path: 'rutina',
+        title: 'Mi rutina · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Mi rutina', icono: 'fitness_center' } },
+        loadComponent: () =>
+          import('./components/socio/mi-rutina/mi-rutina').then((m) => m.MiRutina),
+      },
+      {
+        path: 'historial',
+        title: 'Historial · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Historial', icono: 'history' } },
+        loadComponent: () =>
+          import('./components/socio/historial/historial').then((m) => m.Historial),
+      },
+      {
+        path: 'perfil',
+        title: 'Mi perfil · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Mi perfil', icono: 'person' } },
+        loadComponent: () =>
+          import('./components/socio/mi-perfil/mi-perfil').then((m) => m.MiPerfilSocio),
+      },
+    ],
   },
   {
     path: 'reportes',
