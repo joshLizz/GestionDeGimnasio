@@ -5,7 +5,7 @@ import {
   ValidationError,
   isFieldTree,
 } from '@angular/forms/signals';
-import { ErroresCampo } from '../models/api.model';
+import { ErroresCampo, ErroresPorIndice } from '../models/api.model';
 import { SIN_AVISO, esErrorDeConexion, mensajeDeError } from './interceptors/error.interceptor';
 
 // Los formularios muestran sus errores 4xx junto a los campos, así que no abren el snackbar para ellos.
@@ -45,8 +45,16 @@ export function erroresDelServidor(
         lista.push({ kind: 'servidor', message: valor, fieldTree: nodo });
         continue;
       }
-      for (const [indice, porCampo] of Object.entries(valor)) {
-        for (const [subcampo, mensaje] of Object.entries(porCampo)) {
+      // Lista de textos sin índice, por ejemplo { ejercicios: ["La rutina debe incluir al menos un ejercicio."] }.
+      if (Array.isArray(valor) && valor.every((mensaje) => typeof mensaje === 'string')) {
+        valor.forEach((mensaje) =>
+          lista.push({ kind: 'servidor', message: mensaje, fieldTree: nodo }),
+        );
+        continue;
+      }
+      // Errores por fila; Object.entries sirve igual para el objeto { "2": {...} } y para la lista [{...}].
+      for (const [indice, porCampo] of Object.entries(valor as ErroresPorIndice)) {
+        for (const [subcampo, mensaje] of Object.entries(porCampo as Record<string, string>)) {
           lista.push({
             kind: 'servidor',
             message: mensaje,
