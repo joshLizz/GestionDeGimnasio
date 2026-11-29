@@ -1,0 +1,68 @@
+<h2 mat-dialog-title>Inscritos</h2>
+
+<mat-dialog-content>
+  <p class="m-0 font-medium">{{ titulo }}</p>
+  <p class="subtitulo mb-3">
+    {{ horario }} · {{ clase.nombre_entrenador }} · Sala {{ clase.sala ?? '—' }}
+  </p>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <mat-chip-listbox
+      aria-label="Próximas fechas"
+      [value]="fecha()"
+      (change)="$event.value && fecha.set($event.value)"
+    >
+      @for (dia of proximas; track dia) {
+        <mat-chip-option [value]="dia">{{ dia }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-44">
+      <mat-label>Otra fecha</mat-label>
+      <input
+        matInput
+        type="date"
+        [value]="fecha()"
+        (change)="fecha.set($any($event.target).value)"
+      />
+    </mat-form-field>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Cargando inscritos" class="mt-3" />
+  }
+
+  <p class="mt-3 mb-2" aria-live="polite">
+    <strong>{{ activos().length }}</strong> de {{ clase.cupo_maximo }} cupos ocupados
+  </p>
+
+  @if (!cargando() && inscritos().length === 0) {
+    <p class="subtitulo">No hay reservas para esta fecha.</p>
+  } @else {
+    <ul class="m-0 list-none divide-y divide-[var(--mat-sys-outline-variant)] p-0">
+      @for (inscrito of inscritos(); track inscrito.id) {
+        <li class="flex items-center justify-between gap-3 py-2">
+          <span>
+            {{ inscrito.socio }}
+            <span class="subtitulo block">{{ inscrito.cedula }}</span>
+          </span>
+          <span
+            class="estado"
+            [class.estado-ok]="inscrito.estado === 'Asistió'"
+            [class.estado-alerta]="inscrito.estado === 'Reservada'"
+            [class.estado-neutro]="inscrito.estado === 'Cancelada'"
+          >
+            {{ inscrito.estado }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="imprimir()" [disabled]="activos().length === 0">
+    <mat-icon>print</mat-icon>
+    Lista en PDF
+  </button>
+  <button matButton="filled" type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

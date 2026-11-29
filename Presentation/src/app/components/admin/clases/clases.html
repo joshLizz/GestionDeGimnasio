@@ -1,0 +1,125 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Clases</h1>
+    <p class="subtitulo">
+      Horario semanal. Sin traslapes del mismo entrenador ni de la misma sala.
+    </p>
+  </div>
+  <button matButton="filled" type="button" (click)="abrir()">
+    <mat-icon>add</mat-icon>
+    Nueva clase
+  </button>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Disciplina</mat-label>
+    <mat-select [formField]="filtro.disciplina_id">
+      <mat-option value="">Todas</mat-option>
+      @for (disciplina of disciplinas(); track disciplina.id) {
+        <mat-option [value]="disciplina.id">{{ disciplina.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Entrenador</mat-label>
+    <mat-select [formField]="filtro.entrenador_id">
+      <mat-option value="">Todos</mat-option>
+      @for (entrenador of entrenadores(); track entrenador.id) {
+        <mat-option [value]="entrenador.id">{{ entrenador.nombre_completo }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Estado</mat-label>
+    <mat-select [formField]="filtro.estado">
+      <mat-option value="todas">Todas</mat-option>
+      <mat-option value="activas">Activas</mat-option>
+      <mat-option value="inactivas">Inactivas</mat-option>
+    </mat-select>
+  </mat-form-field>
+</section>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando clases" />
+}
+
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
+  @for (dia of semana(); track dia.valor) {
+    <section
+      class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-2"
+      [attr.aria-labelledby]="'dia-' + dia.valor"
+    >
+      <div class="mb-2 flex items-center justify-between px-1">
+        <h2 [id]="'dia-' + dia.valor" class="m-0 text-base font-medium">{{ dia.nombre }}</h2>
+        <button
+          matIconButton
+          type="button"
+          (click)="abrir(undefined, dia.valor)"
+          [attr.aria-label]="'Nueva clase el ' + dia.nombre"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+
+      @for (clase of dia.clases; track clase.id) {
+        <article
+          class="mb-2 rounded-lg p-2 text-sm"
+          [style.background]="clase.activa ? 'var(--mat-sys-surface-container)' : null"
+          [class.opacity-60]="!clase.activa"
+        >
+          <div class="flex items-start justify-between gap-1">
+            <div>
+              <p class="m-0 font-medium">
+                {{ horaCorta(clase.hora_inicio) }} – {{ horaCorta(clase.hora_fin) }}
+              </p>
+              <p class="m-0">{{ clase.nombre_disciplina }}</p>
+            </div>
+            <button
+              matIconButton
+              type="button"
+              [matMenuTriggerFor]="menu"
+              [attr.aria-label]="
+                'Acciones de ' +
+                clase.nombre_disciplina +
+                ' ' +
+                dia.nombre +
+                ' ' +
+                horaCorta(clase.hora_inicio)
+              "
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </div>
+          <p class="subtitulo">{{ clase.nombre_entrenador }}</p>
+          <p class="subtitulo">
+            {{ clase.sala ?? 'Sin sala' }} · {{ clase.cupo_maximo }} cupos
+            @if (!clase.activa) {
+              · <span class="estado estado-neutro">Inactiva</span>
+            }
+          </p>
+          <mat-menu #menu="matMenu" xPosition="before">
+            <button mat-menu-item type="button" (click)="verInscritos(clase)">
+              <mat-icon>groups</mat-icon>
+              <span>Ver inscritos</span>
+            </button>
+            <button mat-menu-item type="button" (click)="abrir(clase)">
+              <mat-icon>edit</mat-icon>
+              <span>Editar</span>
+            </button>
+            <button mat-menu-item type="button" (click)="cambiarEstado(clase, !clase.activa)">
+              <mat-icon>{{ clase.activa ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+              <span>{{ clase.activa ? 'Desactivar' : 'Activar' }}</span>
+            </button>
+            <button mat-menu-item type="button" (click)="eliminar(clase)">
+              <mat-icon>delete</mat-icon>
+              <span>Eliminar</span>
+            </button>
+          </mat-menu>
+        </article>
+      } @empty {
+        <p class="subtitulo px-1 pb-2">Sin clases</p>
+      }
+    </section>
+  }
+</div>

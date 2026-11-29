@@ -1,0 +1,88 @@
+<h2 mat-dialog-title>{{ clase ? 'Editar clase' : 'Nueva clase' }}</h2>
+
+<form [formRoot]="formulario">
+  <mat-dialog-content class="grid! grid-cols-1 gap-x-3 sm:grid-cols-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Disciplina</mat-label>
+      <mat-select [formField]="formulario.disciplina_id">
+        @for (disciplina of disciplinas(); track disciplina.id) {
+          <mat-option [value]="disciplina.id">{{ disciplina.nombre }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ formulario.disciplina_id().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Entrenador</mat-label>
+      <mat-select [formField]="formulario.entrenador_id">
+        @for (entrenador of entrenadores(); track entrenador.id) {
+          <mat-option [value]="entrenador.id"
+            >{{ entrenador.nombre_completo }} · {{ entrenador.nombre_disciplina }}</mat-option
+          >
+        }
+      </mat-select>
+      <mat-error>{{ formulario.entrenador_id().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Día</mat-label>
+      <mat-select [formField]="formulario.dia_semana">
+        @for (dia of dias; track dia.valor) {
+          <mat-option [value]="dia.valor">{{ dia.nombre }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>{{ formulario.dia_semana().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Sala (opcional)</mat-label>
+      <input matInput [formField]="formulario.sala" />
+      <mat-error>{{ formulario.sala().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Hora de inicio</mat-label>
+      <input matInput type="time" [formField]="formulario.hora_inicio" />
+      <mat-error>{{ formulario.hora_inicio().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Hora de fin</mat-label>
+      <input matInput type="time" [formField]="formulario.hora_fin" />
+      <mat-hint>Entre 05:00 y 22:00, de 30 a 180 minutos</mat-hint>
+      <mat-error>{{ formulario.hora_fin().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Cupo máximo</mat-label>
+      <input matInput type="number" inputmode="numeric" [formField]="formulario.cupo_maximo" />
+      <mat-error>{{ formulario.cupo_maximo().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-checkbox [formField]="formulario.activa" class="self-center">Clase activa</mat-checkbox>
+
+    @if (clase) {
+      <p class="subtitulo col-span-full m-0">
+        No se puede cambiar el horario ni desactivar una clase con reservas futuras, ni bajar el
+        cupo por debajo de las reservas pendientes.
+      </p>
+    }
+
+    @if (error(); as texto) {
+      <p class="estado estado-error col-span-full mt-2 whitespace-normal! p-3!" role="alert">
+        {{ texto }}
+      </p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+      @if (formulario().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Guardando" />
+      } @else {
+        Guardar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
