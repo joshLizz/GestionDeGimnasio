@@ -32,6 +32,13 @@ export const routes: Routes = [
           import('./components/admin/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'recepcion',
+        title: 'Recepción · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Recepción', icono: 'how_to_reg' } },
+        loadComponent: () =>
+          import('./components/admin/recepcion/recepcion').then((m) => m.Recepcion),
+      },
+      {
         path: 'socios',
         title: 'Socios · Gestión de Gimnasio',
         data: { menu: { etiqueta: 'Socios', icono: 'groups' } },
@@ -56,6 +63,37 @@ export const routes: Routes = [
         data: { menu: { etiqueta: 'Pagos', icono: 'payments' } },
         loadComponent: () => import('./components/admin/pagos/pagos').then((m) => m.Pagos),
       },
+      {
+        path: 'planes',
+        title: 'Planes · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Planes', icono: 'sell' } },
+        loadComponent: () => import('./components/admin/planes/planes').then((m) => m.Planes),
+      },
+      {
+        path: 'clases',
+        title: 'Clases · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Clases', icono: 'calendar_month' } },
+        loadComponent: () => import('./components/admin/clases/clases').then((m) => m.Clases),
+      },
+      {
+        path: 'reservas',
+        title: 'Reservas · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Reservas', icono: 'event_available' } },
+        loadComponent: () => import('./components/admin/reservas/reservas').then((m) => m.Reservas),
+      },
+      {
+        path: 'entrenadores',
+        title: 'Entrenadores · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Entrenadores', icono: 'sports' } },
+        loadComponent: () =>
+          import('./components/admin/entrenadores/entrenadores').then((m) => m.Entrenadores),
+      },
+      {
+        path: 'usuarios',
+        title: 'Usuarios · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Usuarios', icono: 'manage_accounts' } },
+        loadComponent: () => import('./components/admin/usuarios/usuarios').then((m) => m.Usuarios),
+      },
     ],
   },
   {
@@ -74,7 +112,14 @@ export const routes: Routes = [
     path: 'reportes',
     canActivate: [authGuard],
     data: { roles: [Roles.Admin, Roles.Entrenador] },
-    children: [],
+    children: [
+      {
+        path: '',
+        title: 'Reportes · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Reportes', icono: 'bar_chart' } },
+        loadComponent: () => import('./components/admin/reportes/reportes').then((m) => m.Reportes),
+      },
+    ],
   },
   {
     path: '403',
