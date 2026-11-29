@@ -1,0 +1,97 @@
+<h2 mat-dialog-title>{{ renovacion ? 'Renovar membresía' : 'Nueva membresía' }}</h2>
+
+<form [formRoot]="formulario">
+  <mat-dialog-content class="flex! flex-col gap-1">
+    @if (renovacion; as m) {
+      <p class="m-0 mb-3">
+        <strong>{{ m.nombre_socio }}</strong> · {{ m.nombre_plan }}<br />
+        <span class="subtitulo">
+          Vigente hasta {{ m.fecha_fin | date: 'd MMM y' }} · {{ m.estado }}
+        </span>
+      </p>
+    } @else if (socioFijo; as s) {
+      <p class="m-0 mb-3">
+        Socio: <strong>{{ s.nombre_completo }}</strong>
+        <span class="subtitulo">({{ s.cedula }})</span>
+      </p>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Socio (nombre o cédula)</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input
+          matInput
+          [value]="busqueda()"
+          (input)="escribirBusqueda($any($event.target).value)"
+          [matAutocomplete]="opcionesSocio"
+          autocomplete="off"
+        />
+        <mat-autocomplete
+          #opcionesSocio="matAutocomplete"
+          (optionSelected)="elegirSocio($event.option.value)"
+        >
+          @for (socio of sugerencias(); track socio.id) {
+            <mat-option [value]="socio">
+              {{ socio.nombre_completo }} <span class="subtitulo">· {{ socio.cedula }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>Escriba al menos 2 caracteres y elija de la lista</mat-hint>
+        @if (formulario.socio_id().touched() && formulario.socio_id().invalid()) {
+          <mat-error>{{ formulario.socio_id().errors()[0]?.message }}</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    @if (!renovacion) {
+      <mat-form-field appearance="outline">
+        <mat-label>Plan</mat-label>
+        <mat-select [formField]="formulario.plan_id">
+          @for (plan of planes(); track plan.id) {
+            <mat-option [value]="plan.id">
+              {{ plan.nombre }} · {{ plan.duracion_dias }} días ·
+              {{ plan.precio | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ formulario.plan_id().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Método de pago</mat-label>
+      <mat-select [formField]="formulario.metodo">
+        @for (metodo of metodos; track metodo) {
+          <mat-option [value]="metodo">{{ metodo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (planElegido(); as plan) {
+      <div class="rounded-lg bg-[var(--mat-sys-surface-container)] p-3 text-sm">
+        <p class="m-0">
+          Total a pagar:
+          <strong>{{ plan.precio | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</strong>
+        </p>
+        <p class="m-0">
+          Vigencia aproximada hasta: <strong>{{ vigenciaHasta() | date: 'd MMM y' }}</strong>
+        </p>
+        <p class="subtitulo mt-1">El pago se registra automáticamente al guardar.</p>
+      </div>
+    }
+
+    @if (error(); as texto) {
+      <p class="estado estado-error mt-2 whitespace-normal! p-3!" role="alert">{{ texto }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+      @if (formulario().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Guardando" />
+      } @else {
+        {{ renovacion ? 'Renovar y cobrar' : 'Crear y cobrar' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
