@@ -1,0 +1,48 @@
+@host = http://localhost:9091/api/usuarios
+@token = pegar_aqui_el_token_de_admin
+
+### Listar usuarios
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Filtrar entrenadores activos
+GET {{host}}/filter/0/20?rol_id=2&activo=1
+Authorization: Bearer {{token}}
+
+### Crear administrador
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "username": "recepcion",
+    "password": "Recepcion2026",
+    "nombre_completo": "Andrea Solano Mora"
+}
+
+### Desactivar usuario
+PATCH {{host}}/estado/7
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "activo": false
+}
+
+### Activar usuario
+PATCH {{host}}/estado/7
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "activo": true
+}
+
+### Restablecer contrasena
+PATCH {{host}}/reset-password/7
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "password": "Temporal2026"
+}

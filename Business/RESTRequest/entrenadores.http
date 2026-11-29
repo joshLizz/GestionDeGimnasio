@@ -1,0 +1,41 @@
+@host = http://localhost:9091/api/entrenadores
+@token = pegar_aqui_el_token
+
+### Listar entrenadores
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver un entrenador
+GET {{host}}/1
+Authorization: Bearer {{token}}
+
+### Filtrar por disciplina
+GET {{host}}/filter/0/10?disciplina=yoga
+Authorization: Bearer {{token}}
+
+### Crear entrenador (admin)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Pedro Solano Mora",
+    "disciplina_id": 1,
+    "certificacion": "Entrenador personal certificado",
+    "telefono": "8702-3344",
+    "username": "psolano",
+    "password": "Gimnasio2026"
+}
+
+### Actualizar entrenador (el entrenador solo cambia su telefono y certificacion)
+PUT {{host}}/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "telefono": "8814-2231"
+}
+
+### Eliminar entrenador (falla si tiene clases o rutinas)
+DELETE {{host}}/5
+Authorization: Bearer {{token}}

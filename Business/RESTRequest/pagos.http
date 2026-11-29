@@ -1,0 +1,18 @@
+@host = http://localhost:9091/api/pagos
+@token = pegar_aqui_el_token
+
+### Listar pagos (admin)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver un pago (admin)
+GET {{host}}/1
+Authorization: Bearer {{token}}
+
+### Filtrar pagos por fecha y metodo (admin)
+GET {{host}}/filter/0/20?desde=2026-11-01&hasta=2026-11-30&metodo=Sinpe
+Authorization: Bearer {{token}}
+
+### Pagos de una membresia (el socio solo ve los de sus membresias)
+GET {{host}}/membresia/3
+Authorization: Bearer {{token}}

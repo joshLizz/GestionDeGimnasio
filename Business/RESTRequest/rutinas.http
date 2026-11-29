@@ -1,0 +1,76 @@
+@host = http://localhost:9091/api/rutinas
+@token = pegar_aqui_el_token
+
+### Listar rutinas (admin o entrenador)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver una rutina con sus ejercicios (el socio solo ve las suyas)
+GET {{host}}/2
+Authorization: Bearer {{token}}
+
+### Filtrar rutinas activas
+GET {{host}}/filter/0/20?estado=Activa
+Authorization: Bearer {{token}}
+
+### Rutina activa de un socio
+GET {{host}}/socio/1/activa
+Authorization: Bearer {{token}}
+
+### Historial de rutinas de un socio
+GET {{host}}/socio/1
+Authorization: Bearer {{token}}
+
+### Asignar rutina (si es entrenador, el entrenador_id se toma del token)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 5,
+    "entrenador_id": 3,
+    "nombre": "Fuerza inicial",
+    "objetivo": "Base de fuerza",
+    "fecha_inicio": "2026-12-01",
+    "fecha_fin": "2027-01-31",
+    "ejercicios": [
+        { "ejercicio_id": 1, "dia_semana": 1, "series": 4, "repeticiones": 10, "peso_kg": 40 },
+        { "ejercicio_id": 2, "dia_semana": 3, "series": 3, "repeticiones": 12, "notas": "Controlar la bajada" }
+    ]
+}
+
+### Asignar rutina invalida (mas de 180 dias y ejercicio repetido)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 5,
+    "nombre": "Fuerza",
+    "fecha_inicio": "2026-12-01",
+    "fecha_fin": "2027-12-01",
+    "ejercicios": [
+        { "ejercicio_id": 1, "dia_semana": 1, "series": 4, "repeticiones": 10 },
+        { "ejercicio_id": 1, "dia_semana": 1, "series": 0, "repeticiones": 10 }
+    ]
+}
+
+### Actualizar rutina (si llegan ejercicios se reemplaza la lista completa)
+PUT {{host}}/8
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Fuerza fase 1",
+    "ejercicios": [
+        { "ejercicio_id": 3, "dia_semana": 2, "series": 3, "repeticiones": 15 }
+    ]
+}
+
+### Finalizar rutina
+PATCH {{host}}/finalizar/8
+Authorization: Bearer {{token}}
+
+### Eliminar rutina
+DELETE {{host}}/8
+Authorization: Bearer {{token}}

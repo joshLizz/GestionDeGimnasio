@@ -1,0 +1,22 @@
+@host = http://localhost:9091/api/reportes
+@token = pegar_aqui_el_token
+
+### Dashboard (admin)
+GET {{host}}/dashboard
+Authorization: Bearer {{token}}
+
+### Ingresos por rango y plan (admin)
+GET {{host}}/ingresos?desde=2026-09-01&hasta=2026-11-30
+Authorization: Bearer {{token}}
+
+### Estado de membresias a una fecha (admin)
+GET {{host}}/membresias?fecha_corte=2026-10-15
+Authorization: Bearer {{token}}
+
+### Asistencia por dia, hora y dia de la semana (admin)
+GET {{host}}/asistencia?desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{token}}
+
+### Ocupacion de clases (el entrenador solo ve las suyas)
+GET {{host}}/ocupacion?desde=2026-11-01&hasta=2026-11-30
+Authorization: Bearer {{token}}

@@ -76,6 +76,48 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('/checkin', Asistencias::class . ':checkin')->add($adminSocio);
     });
 
+    $api->group('/rutinas', function(RouteCollectorProxy $endpoint) use ($personal, $todos) {
+        $endpoint->get('/filter/{offset}/{limit}', Rutinas::class . ':filter')->add($personal);
+        $endpoint->get('/socio/{id}/activa', Rutinas::class . ':readActiva')->add($todos);
+        $endpoint->get('/socio/{id}', Rutinas::class . ':readSocio')->add($todos);
+        $endpoint->get('', Rutinas::class . ':read')->add($personal);
+        $endpoint->get('/{id}', Rutinas::class . ':read')->add($todos);
+        $endpoint->post('', Rutinas::class . ':create')->add($personal);
+        $endpoint->put('/{id}', Rutinas::class . ':update')->add($personal);
+        $endpoint->patch('/finalizar/{id}', Rutinas::class . ':finalizar')->add($personal);
+        $endpoint->delete('/{id}', Rutinas::class . ':delete')->add($personal);
+    });
+
+    $api->group('/entrenadores', function(RouteCollectorProxy $endpoint) use ($admin, $personal, $todos) {
+        $endpoint->get('/filter/{offset}/{limit}', Entrenadores::class . ':filter')->add($todos);
+        $endpoint->get('[/{id}]', Entrenadores::class . ':read')->add($todos);
+        $endpoint->post('', Entrenadores::class . ':create')->add($admin);
+        $endpoint->put('/{id}', Entrenadores::class . ':update')->add($personal);
+        $endpoint->delete('/{id}', Entrenadores::class . ':delete')->add($admin);
+    });
+
+    $api->group('/pagos', function(RouteCollectorProxy $endpoint) use ($admin, $adminSocio) {
+        $endpoint->get('/filter/{offset}/{limit}', Pagos::class . ':filter')->add($admin);
+        $endpoint->get('/membresia/{id}', Pagos::class . ':readMembresia')->add($adminSocio);
+        $endpoint->get('[/{id}]', Pagos::class . ':read')->add($admin);
+    });
+
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Usuarios::class . ':filter');
+        $endpoint->get('[/{id}]', Usuarios::class . ':read');
+        $endpoint->post('', Usuarios::class . ':create');
+        $endpoint->patch('/estado/{id}', Usuarios::class . ':updateEstado');
+        $endpoint->patch('/reset-password/{id}', Usuarios::class . ':resetPassword');
+    })->add($admin);
+
+    $api->group('/reportes', function(RouteCollectorProxy $endpoint) use ($admin, $personal) {
+        $endpoint->get('/dashboard', Reportes::class . ':dashboard')->add($admin);
+        $endpoint->get('/ingresos', Reportes::class . ':ingresos')->add($admin);
+        $endpoint->get('/membresias', Reportes::class . ':membresias')->add($admin);
+        $endpoint->get('/asistencia', Reportes::class . ':asistencia')->add($admin);
+        $endpoint->get('/ocupacion', Reportes::class . ':ocupacion')->add($personal);
+    });
+
     $api->get('/disciplinas[/{id}]', Catalogos::class . ':readDisciplinas')->add($todos);
     $api->get('/ejercicios[/{id}]', Catalogos::class . ':readEjercicios')->add($todos);
 });
