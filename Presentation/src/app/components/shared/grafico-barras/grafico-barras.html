@@ -1,0 +1,38 @@
+@if (datos().length === 0) {
+  <p class="vacio">Sin datos para el período elegido.</p>
+} @else if (horizontal()) {
+  <div class="filas" role="group" [attr.aria-label]="titulo()">
+    @for (punto of datos(); track $index) {
+      <span class="etiqueta-fila">{{ punto.etiqueta }}</span>
+      <div
+        class="pista"
+        tabindex="0"
+        [attr.aria-label]="punto.etiqueta + ': ' + formato()(punto.valor)"
+      >
+        <div class="barra-h" [style.width.%]="alto(punto.valor)"></div>
+      </div>
+      <span class="valor">{{ formato()(punto.valor) }}</span>
+    }
+  </div>
+} @else {
+  <div class="columnas" role="group" [attr.aria-label]="titulo()">
+    @for (punto of datos(); track $index) {
+      <div
+        class="columna"
+        tabindex="0"
+        [attr.aria-label]="punto.etiqueta + ': ' + formato()(punto.valor)"
+      >
+        <span class="tip" aria-hidden="true">
+          {{ punto.etiqueta }}<br />
+          <strong>{{ formato()(punto.valor) }}</strong>
+        </span>
+        <div class="barra" [style.height.%]="alto(punto.valor)"></div>
+      </div>
+    }
+  </div>
+  <div class="ejes" aria-hidden="true">
+    @for (punto of datos(); track $index) {
+      <span>{{ $index % cadaCuantas() === 0 ? punto.etiqueta : '' }}</span>
+    }
+  </div>
+}

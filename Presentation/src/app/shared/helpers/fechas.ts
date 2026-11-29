@@ -77,3 +77,8 @@ export function nombreArchivoConFecha(base: string, extension: string): string {
 export function aFechaHora(valor: string | null | undefined): string | null {
   return valor ? valor.replace(' ', 'T') : null;
 }
+
+// Rango que usan los reportes por defecto: los últimos 90 días hasta hoy.
+export function rangoPorDefecto(): { desde: string; hasta: string } {
+  return { desde: sumarDias(hoyISO(), -89), hasta: hoyISO() };
+}

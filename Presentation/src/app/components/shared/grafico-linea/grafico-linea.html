@@ -1,0 +1,30 @@
+@if (datos().length === 0) {
+  <p class="vacio">Sin datos para el período elegido.</p>
+} @else {
+  <div class="lienzo">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="100" x2="1000" y2="100" class="base" vector-effect="non-scaling-stroke" />
+      <polyline [attr.points]="trazo()" class="linea" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="zonas" role="group" [attr.aria-label]="titulo()">
+      @for (punto of puntos(); track $index) {
+        <div
+          class="zona"
+          tabindex="0"
+          [attr.aria-label]="punto.etiqueta + ': ' + formato()(punto.valor)"
+        >
+          <span class="punto" [style.bottom.%]="100 - punto.y"></span>
+          <span class="tip" aria-hidden="true">
+            {{ punto.etiqueta }}<br />
+            <strong>{{ formato()(punto.valor) }}</strong>
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="ejes" aria-hidden="true">
+    @for (punto of puntos(); track $index) {
+      <span>{{ $index % cadaCuantas() === 0 ? punto.etiqueta : '' }}</span>
+    }
+  </div>
+}
