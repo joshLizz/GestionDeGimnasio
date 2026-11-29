@@ -1,0 +1,109 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Mi perfil</h1>
+</header>
+
+@if (recurso.isLoading() && !socio()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando perfil" />
+}
+
+@if (socio(); as s) {
+  <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    <section
+      class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+      aria-labelledby="nombre-socio"
+    >
+      <div class="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
+        @if (s.foto) {
+          <img
+            [src]="s.foto"
+            [alt]="'Foto de ' + s.nombre_completo"
+            class="h-28 w-28 shrink-0 rounded-full object-cover"
+          />
+        } @else {
+          <div
+            class="grid h-28 w-28 shrink-0 place-items-center rounded-full bg-[var(--mat-sys-surface-container-high)]"
+          >
+            <mat-icon class="h-14! w-14! text-[56px]!" aria-hidden="true">person</mat-icon>
+          </div>
+        }
+        <div>
+          <h2 id="nombre-socio" class="m-0 text-lg font-medium">{{ s.nombre_completo }}</h2>
+          <p class="subtitulo">Cédula {{ s.cedula }} · Usuario {{ username() }}</p>
+          <p class="subtitulo">Socio desde {{ s.fecha_registro | date: 'MMMM y' }}</p>
+        </div>
+      </div>
+
+      <div
+        class="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start"
+        [attr.aria-busy]="subiendoFoto()"
+      >
+        <!-- En el teléfono, capture abre directamente la cámara frontal. -->
+        <label
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--mat-sys-secondary-container)] px-4 py-2 text-sm font-medium text-[var(--mat-sys-on-secondary-container)] focus-within:outline-2 focus-within:outline-offset-2"
+          [class.pointer-events-none]="subiendoFoto()"
+        >
+          <mat-icon aria-hidden="true">photo_camera</mat-icon>
+          {{ subiendoFoto() ? 'Subiendo…' : 'Tomar foto' }}
+          <input
+            type="file"
+            accept="image/*"
+            capture="user"
+            class="sr-only"
+            [disabled]="subiendoFoto()"
+            (change)="cambiarFoto($event)"
+          />
+        </label>
+        <label
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-[var(--mat-sys-primary)] focus-within:outline-2 focus-within:outline-offset-2"
+          [class.pointer-events-none]="subiendoFoto()"
+        >
+          <mat-icon aria-hidden="true">image</mat-icon>
+          Elegir de la galería
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="sr-only"
+            [disabled]="subiendoFoto()"
+            (change)="cambiarFoto($event)"
+          />
+        </label>
+      </div>
+    </section>
+
+    <section
+      class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+      aria-labelledby="titulo-contacto"
+    >
+      <h2 id="titulo-contacto" class="m-0 mb-3 text-base font-medium">Contacto y acceso</h2>
+      <form [formRoot]="formulario" class="flex flex-wrap items-start gap-2">
+        <mat-form-field appearance="outline" class="min-w-0 flex-1">
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="tel" inputmode="tel" [formField]="formulario.telefono" />
+          <mat-hint>Formato 0000-0000</mat-hint>
+          <mat-error>{{ formulario.telefono().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+        <button
+          matButton="filled"
+          type="submit"
+          class="mt-2"
+          [disabled]="sinCambios() || formulario().submitting()"
+        >
+          Guardar
+        </button>
+      </form>
+      <div class="mt-3">
+        <p class="subtitulo">
+          Para corregir su nombre, cédula o fecha de nacimiento, consulte en recepción.
+        </p>
+      </div>
+      <button matButton="tonal" type="button" class="mt-3" (click)="cambiarPassword()">
+        <mat-icon>lock_reset</mat-icon>
+        Cambiar contraseña
+      </button>
+    </section>
+  </div>
+} @else if (recurso.error()) {
+  <p class="estado estado-error whitespace-normal! p-3!" role="alert">
+    No se pudo cargar su perfil.
+  </p>
+}
