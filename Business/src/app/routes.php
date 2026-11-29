@@ -50,4 +50,32 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('/renovar/{id}', Membresias::class . ':renovar')->add($admin);
         $endpoint->patch('/cancel/{id}', Membresias::class . ':cancel')->add($admin);
     });
+
+    $api->group('/clases', function(RouteCollectorProxy $endpoint) use ($admin, $personal, $todos) {
+        $endpoint->get('/filter/{offset}/{limit}', Clases::class . ':filter')->add($todos);
+        $endpoint->get('/{id}/reservas', Clases::class . ':readReservas')->add($personal);
+        $endpoint->get('[/{id}]', Clases::class . ':read')->add($todos);
+        $endpoint->post('', Clases::class . ':create')->add($admin);
+        $endpoint->put('/{id}', Clases::class . ':update')->add($admin);
+        $endpoint->delete('/{id}', Clases::class . ':delete')->add($admin);
+    });
+
+    $api->group('/reservas', function(RouteCollectorProxy $endpoint) use ($admin, $personal, $adminSocio) {
+        $endpoint->get('/filter/{offset}/{limit}', Reservas::class . ':filter')->add($personal);
+        $endpoint->get('/socio/{id}', Reservas::class . ':readSocio')->add($adminSocio);
+        $endpoint->get('', Reservas::class . ':read')->add($admin);
+        $endpoint->get('/{id}', Reservas::class . ':read')->add($adminSocio);
+        $endpoint->post('', Reservas::class . ':create')->add($adminSocio);
+        $endpoint->patch('/cancel/{id}', Reservas::class . ':cancel')->add($adminSocio);
+    });
+
+    $api->group('/asistencias', function(RouteCollectorProxy $endpoint) use ($admin, $personal, $adminSocio) {
+        $endpoint->get('/filter/{offset}/{limit}', Asistencias::class . ':filter')->add($personal);
+        $endpoint->get('/socio/{id}', Asistencias::class . ':readSocio')->add($adminSocio);
+        $endpoint->get('[/{id}]', Asistencias::class . ':read')->add($admin);
+        $endpoint->post('/checkin', Asistencias::class . ':checkin')->add($adminSocio);
+    });
+
+    $api->get('/disciplinas[/{id}]', Catalogos::class . ':readDisciplinas')->add($todos);
+    $api->get('/ejercicios[/{id}]', Catalogos::class . ':readEjercicios')->add($todos);
 });

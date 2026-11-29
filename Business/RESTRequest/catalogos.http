@@ -1,0 +1,14 @@
+@host = http://localhost:9091/api
+@token = pegar_aqui_el_token
+
+### Disciplinas
+GET {{host}}/disciplinas
+Authorization: Bearer {{token}}
+
+### Ejercicios por grupo muscular
+GET {{host}}/ejercicios?grupo=Piernas
+Authorization: Bearer {{token}}
+
+### Ejercicio por id
+GET {{host}}/ejercicios/1
+Authorization: Bearer {{token}}

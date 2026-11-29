@@ -1,0 +1,44 @@
+@host = http://localhost:9091/api/reservas
+@token = pegar_aqui_el_token
+
+### Listar reservas (admin)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver una reserva (el socio solo ve las suyas)
+GET {{host}}/261
+Authorization: Bearer {{token}}
+
+### Filtrar reservas por fecha y estado (admin o entrenador)
+GET {{host}}/filter/0/20?fecha=2026-11-30&estado=Reservada
+Authorization: Bearer {{token}}
+
+### Reservas de un socio
+GET {{host}}/socio/1
+Authorization: Bearer {{token}}
+
+### Reservar clase (si es socio, el socio_id se toma del token)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 1,
+    "clase_id": 1,
+    "fecha_clase": "2026-11-30"
+}
+
+### Reservar con mas de 14 dias de anticipacion
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 1,
+    "clase_id": 1,
+    "fecha_clase": "2026-12-14"
+}
+
+### Cancelar reserva
+PATCH {{host}}/cancel/290
+Authorization: Bearer {{token}}

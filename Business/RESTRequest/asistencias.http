@@ -1,0 +1,30 @@
+@host = http://localhost:9091/api/asistencias
+@token = pegar_aqui_el_token
+
+### Listar asistencias (admin)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Entradas del dia (admin o entrenador)
+GET {{host}}/filter/0/50?fecha=2026-11-28
+Authorization: Bearer {{token}}
+
+### Historial de asistencia de un socio
+GET {{host}}/socio/1
+Authorization: Bearer {{token}}
+
+### Check-in por cedula en recepcion (admin)
+POST {{host}}/checkin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "cedula": "2-0456-0789"
+}
+
+### Check-in desde la app (el socio marca su propia entrada)
+POST {{host}}/checkin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
