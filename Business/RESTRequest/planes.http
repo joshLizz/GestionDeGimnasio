@@ -1,0 +1,46 @@
+@host = http://localhost:9091/api/planes
+@token = pegar_aqui_el_token
+
+### Listar planes (socios y entrenadores solo ven los activos)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver un plan
+GET {{host}}/1
+Authorization: Bearer {{token}}
+
+### Crear plan (admin)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Quincenal",
+    "duracion_dias": 15,
+    "precio": 14000
+}
+
+### Crear plan invalido
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Ab",
+    "duracion_dias": 0,
+    "precio": "gratis"
+}
+
+### Actualizar precio o desactivar plan
+PUT {{host}}/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "precio": 15000,
+    "activo": false
+}
+
+### Eliminar plan (falla si tiene membresias)
+DELETE {{host}}/5
+Authorization: Bearer {{token}}

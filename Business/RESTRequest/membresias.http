@@ -1,0 +1,53 @@
+@host = http://localhost:9091/api/membresias
+@token = pegar_aqui_el_token
+
+### Listar membresias (admin)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver una membresia (admin)
+GET {{host}}/3
+Authorization: Bearer {{token}}
+
+### Filtrar membresias activas que vencen pronto
+GET {{host}}/filter/0/20?estado=Activa&vence_en=7
+Authorization: Bearer {{token}}
+
+### Historial de membresias de un socio (el socio solo ve el suyo)
+GET {{host}}/socio/1
+Authorization: Bearer {{token}}
+
+### Crear membresia y registrar el pago
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 5,
+    "plan_id": 1,
+    "metodo": "Sinpe"
+}
+
+### Crear membresia con datos invalidos
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "socio_id": 0,
+    "plan_id": "x",
+    "metodo": "Cheque"
+}
+
+### Renovar membresia
+POST {{host}}/renovar/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "metodo": "Tarjeta"
+}
+
+### Cancelar membresia
+PATCH {{host}}/cancel/3
+Authorization: Bearer {{token}}

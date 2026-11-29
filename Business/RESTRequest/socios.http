@@ -1,0 +1,68 @@
+@host = http://localhost:9091/api/socios
+@token = pegar_aqui_el_token
+
+### Listar socios (admin o entrenador)
+GET {{host}}
+Authorization: Bearer {{token}}
+
+### Ver un socio (un socio solo puede ver el suyo)
+GET {{host}}/1
+Authorization: Bearer {{token}}
+
+### Filtrar socios por nombre y estado de membresia
+GET {{host}}/filter/0/10?nombre=mora&membresia=Activa
+Authorization: Bearer {{token}}
+
+### Membresia vigente de un socio
+GET {{host}}/1/membresia-actual
+Authorization: Bearer {{token}}
+
+### Crear socio (admin)
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "cedula": "3-0999-0999",
+    "nombre_completo": "Valeria Brenes Quirós",
+    "fecha_nacimiento": "2000-03-15",
+    "telefono": "8899-1122",
+    "username": "vbrenes",
+    "password": "Gimnasio2026"
+}
+
+### Crear socio con datos invalidos
+POST {{host}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "cedula": "112",
+    "nombre_completo": "Ana",
+    "fecha_nacimiento": "2020-01-01",
+    "telefono": "123",
+    "username": "Ana P",
+    "password": "x"
+}
+
+### Actualizar socio (admin cambia cualquier dato, el socio solo su telefono)
+PUT {{host}}/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "telefono": "8811-2345"
+}
+
+### Actualizar foto
+PATCH {{host}}/foto/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "foto": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+}
+
+### Eliminar socio (admin, falla si tiene historial)
+DELETE {{host}}/1
+Authorization: Bearer {{token}}
