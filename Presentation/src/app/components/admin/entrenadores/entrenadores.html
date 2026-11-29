@@ -1,0 +1,90 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Entrenadores</h1>
+    <p class="subtitulo">{{ lista.total() }} entrenadores</p>
+  </div>
+  <button matButton="filled" type="button" (click)="abrir()">
+    <mat-icon>person_add</mat-icon>
+    Nuevo entrenador
+  </button>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <input matInput [formField]="filtro.nombre" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Disciplina</mat-label>
+    <mat-select [formField]="filtro.disciplina">
+      <mat-option value="">Todas</mat-option>
+      @for (disciplina of disciplinas(); track disciplina.id) {
+        <mat-option [value]="disciplina.nombre">{{ disciplina.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<app-tabla-paginada [datos]="lista" etiqueta="Paginación de entrenadores">
+  <table mat-table [dataSource]="lista.filas()" class="tabla">
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let e">
+        {{ e.nombre_completo }}
+        <div class="subtitulo">Usuario {{ e.username }}</div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="disciplina">
+      <th mat-header-cell *matHeaderCellDef>Disciplina</th>
+      <td mat-cell *matCellDef="let e">
+        {{ e.nombre_disciplina }}
+        <div class="subtitulo">{{ e.certificacion ?? 'Sin certificación registrada' }}</div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="contacto">
+      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+      <td mat-cell *matCellDef="let e">{{ e.telefono ?? '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="acceso">
+      <th mat-header-cell *matHeaderCellDef>Acceso</th>
+      <td mat-cell *matCellDef="let e">
+        <span class="estado" [class.estado-ok]="e.activo" [class.estado-error]="!e.activo">
+          {{ e.activo ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="acciones">
+        <span class="sr-only">Acciones</span>
+      </th>
+      <td mat-cell *matCellDef="let e" class="acciones">
+        <button
+          matIconButton
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Acciones de ' + e.nombre_completo"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="abrir(e)">
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+          <button mat-menu-item type="button" (click)="cambiarAcceso(e, !e.activo)">
+            <mat-icon>{{ e.activo ? 'person_off' : 'person_check' }}</mat-icon>
+            <span>{{ e.activo ? 'Desactivar acceso' : 'Activar acceso' }}</span>
+          </button>
+          <button mat-menu-item type="button" (click)="eliminar(e)">
+            <mat-icon>delete</mat-icon>
+            <span>Eliminar</span>
+          </button>
+        </mat-menu>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</app-tabla-paginada>

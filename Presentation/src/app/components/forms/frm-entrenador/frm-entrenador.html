@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>
+  {{ esPerfil ? 'Mi perfil' : esNuevo ? 'Nuevo entrenador' : 'Editar entrenador' }}
+</h2>
+
+<form [formRoot]="formulario">
+  <mat-dialog-content class="grid! grid-cols-1 gap-x-3 sm:grid-cols-2">
+    @if (esPerfil) {
+      <p class="subtitulo col-span-full mt-0">
+        {{ entrenador?.nombre_completo }} · {{ entrenador?.nombre_disciplina }}. Solo puede cambiar
+        su teléfono y certificación.
+      </p>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput [formField]="formulario.nombre_completo" />
+        <mat-error>{{ formulario.nombre_completo().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Disciplina</mat-label>
+        <mat-select [formField]="formulario.disciplina_id">
+          @for (disciplina of disciplinas(); track disciplina.id) {
+            <mat-option [value]="disciplina.id">{{ disciplina.nombre }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ formulario.disciplina_id().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Certificación (opcional)</mat-label>
+      <input matInput [formField]="formulario.certificacion" />
+      <mat-error>{{ formulario.certificacion().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono (opcional)</mat-label>
+      <input matInput type="tel" [formField]="formulario.telefono" placeholder="8888-1234" />
+      <mat-error>{{ formulario.telefono().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    @if (esNuevo) {
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <input
+          matInput
+          [formField]="formulario.username"
+          autocapitalize="none"
+          autocomplete="off"
+        />
+        <mat-error>{{ formulario.username().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña inicial</mat-label>
+        <input
+          matInput
+          type="password"
+          [formField]="formulario.password"
+          autocomplete="new-password"
+        />
+        <mat-error>{{ formulario.password().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    }
+
+    @if (error(); as texto) {
+      <p class="estado estado-error col-span-full mt-2 whitespace-normal! p-3!" role="alert">
+        {{ texto }}
+      </p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+      @if (formulario().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Guardando" />
+      } @else {
+        Guardar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
