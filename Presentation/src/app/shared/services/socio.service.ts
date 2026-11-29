@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Signal, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { recursoPaginado } from '../helpers/recurso-paginado';
-import { RespuestaAccion, RespuestaPaginada } from '../models/api.model';
+import { RespuestaAccion, RespuestaData, RespuestaPaginada } from '../models/api.model';
 import { MembresiaActual } from '../models/membresia.model';
 import { FiltroSocios, Socio, SocioCambios, SocioNuevo } from '../models/socio.model';
 import { API, OpcionesEscritura, conParametros, recursoData } from './api';
@@ -31,6 +31,13 @@ export class SocioService {
     return recursoData<MembresiaActual | null>(() =>
       id() ? `${URL}/${id()}/membresia-actual` : undefined,
     );
+  }
+
+  // Lectura puntual: el formulario de edición se abre con la respuesta del GET (datos frescos).
+  obtener(id: number): Observable<Socio> {
+    return this.http
+      .get<RespuestaData<Socio>>(`${URL}/${id}`)
+      .pipe(map((respuesta) => respuesta.data));
   }
 
   // Para autocompletar por nombre o cédula: los primeros 10 resultados.

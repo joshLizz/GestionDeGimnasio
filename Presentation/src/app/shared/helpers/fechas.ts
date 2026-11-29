@@ -72,3 +72,8 @@ export function fechaYHora(iso: string, hora: string): Date {
 export function nombreArchivoConFecha(base: string, extension: string): string {
   return `${base}-${hoyISO()}.${extension}`;
 }
+
+// MySQL envía 'AAAA-MM-DD HH:MM:SS'; con la 'T' el DatePipe la interpreta siempre como hora local.
+export function aFechaHora(valor: string | null | undefined): string | null {
+  return valor ? valor.replace(' ', 'T') : null;
+}

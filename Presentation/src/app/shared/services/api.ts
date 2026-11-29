@@ -1,4 +1,5 @@
 import { HttpContext, HttpParams, httpResource } from '@angular/common/http';
+import { Resource, computed } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { RespuestaData } from '../models/api.model';
 
@@ -41,3 +42,14 @@ export interface OpcionesEscritura {
 
 export const conParametros = (valores: object) =>
   new HttpParams({ fromObject: parametros(valores) });
+
+// value() de un recurso lanza un error si la petición falló; esto devuelve undefined en ese caso,
+// para usarlo en plantillas con @if (datos(); as d).
+export function valorDe<T>(recurso: Resource<T>) {
+  return computed(() => (recurso.hasValue() ? recurso.value() : undefined));
+}
+
+// Igual que valorDe, pero para listas: devuelve [] mientras carga o si falló.
+export function listaDe<T>(recurso: Resource<T[] | undefined>) {
+  return computed(() => (recurso.hasValue() ? (recurso.value() ?? []) : []));
+}

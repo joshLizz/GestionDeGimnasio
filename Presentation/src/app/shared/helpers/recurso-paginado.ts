@@ -77,7 +77,7 @@ export function recursoPaginado<T, R extends RespuestaPaginada<T> = RespuestaPag
   return {
     filas,
     total,
-    respuesta,
+    respuesta: respuesta.asReadonly(),
     pagina: pagina.asReadonly(),
     cargando: recurso.isLoading,
     conError: computed(() => recurso.status() === 'error'),

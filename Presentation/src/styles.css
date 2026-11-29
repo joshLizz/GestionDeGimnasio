@@ -16,3 +16,79 @@
   --mat-snack-bar-container-color: var(--mat-sys-tertiary-container);
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-tertiary-container);
 }
+
+/* Encabezado y filtros comunes de las vistas. */
+.titulo-pagina {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0 0.75rem;
+}
+
+/* Etiquetas de estado (Activa, Vencida, Cancelada...). */
+.estado {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.estado-ok {
+  background: #d7f5dd;
+  color: #0b5a1f;
+}
+
+.estado-alerta {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.estado-error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.estado-neutro {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* Tablas: filas compactas y columna de acciones angosta. */
+.tabla {
+  width: 100%;
+}
+
+.tabla .acciones {
+  width: 56px;
+  text-align: right;
+}
+
+.tabla td,
+.tabla th {
+  white-space: nowrap;
+}
+
+.tabla a,
+.enlace {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tabla a:hover,
+.tabla a:focus-visible,
+.enlace:hover {
+  text-decoration: underline;
+}
