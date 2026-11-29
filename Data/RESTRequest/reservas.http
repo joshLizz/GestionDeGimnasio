@@ -1,0 +1,49 @@
+@host = http://localhost:8081/api/reservas
+
+### Listar reservas
+GET {{host}}
+
+### Buscar reserva por id
+GET {{host}}/1
+
+### Filtro por fecha y estado
+GET {{host}}/filter/0/20?fecha=2026-11-30&estado=Reservada
+
+### Filtro por clase y socio
+GET {{host}}/filter/0/20?clase_id=2&socio=mora
+
+### Reservas de un socio
+GET {{host}}/socio/1
+
+### Reservar clase (la fecha debe coincidir con el dia de la clase)
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 1,
+    "clase_id": 1,
+    "fecha_clase": "2026-11-30"
+}
+
+### Reservar en un dia que no corresponde a la clase
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 1,
+    "clase_id": 1,
+    "fecha_clase": "2026-12-01"
+}
+
+### Reservar sin membresia vigente
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 5,
+    "clase_id": 1,
+    "fecha_clase": "2026-11-30"
+}
+
+### Cancelar reserva
+PATCH {{host}}/cancel/1

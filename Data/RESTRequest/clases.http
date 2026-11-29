@@ -1,0 +1,81 @@
+@host = http://localhost:8081/api/clases
+
+### Horario semanal (todas las clases)
+GET {{host}}
+
+### Solo clases activas
+GET {{host}}?activas=1
+
+### Buscar clase por id
+GET {{host}}/1
+
+### Clase inexistente
+GET {{host}}/999
+
+### Filtro por disciplina y dia (1 = lunes)
+GET {{host}}/filter/0/10?disciplina=crossfit&dia_semana=2
+
+### Filtro por entrenador
+GET {{host}}/filter/0/10?entrenador=vargas
+
+### Reservas de una clase
+GET {{host}}/1/reservas
+
+### Reservas de una clase en una fecha
+GET {{host}}/1/reservas?fecha=2026-11-30
+
+### Crear clase
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 6,
+    "entrenador_id": 2,
+    "dia_semana": 5,
+    "hora_inicio": "19:00",
+    "hora_fin": "20:00",
+    "cupo_maximo": 20,
+    "sala": "Sala 1"
+}
+
+### Crear clase con choque de entrenador
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 2,
+    "entrenador_id": 1,
+    "dia_semana": 1,
+    "hora_inicio": "06:30",
+    "hora_fin": "07:30",
+    "cupo_maximo": 10,
+    "sala": "Sala 3"
+}
+
+### Crear clase con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 99,
+    "entrenador_id": 99,
+    "dia_semana": 8,
+    "hora_inicio": "25:00",
+    "hora_fin": "07:00",
+    "cupo_maximo": 0
+}
+
+### Actualizar cupo y desactivar clase
+PUT {{host}}/13
+Content-Type: application/json
+
+{
+    "cupo_maximo": 25,
+    "activa": false
+}
+
+### Eliminar clase con reservas
+DELETE {{host}}/1
+
+### Eliminar clase sin reservas
+DELETE {{host}}/13

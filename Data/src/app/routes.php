@@ -58,6 +58,23 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('[/{id}]', Pago::class . ':read');
     });
 
+    $api->group('/clases', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Clase::class . ':filter');
+        $endpoint->get('/{id}/reservas', Clase::class . ':readReservas');
+        $endpoint->get('[/{id}]', Clase::class . ':read');
+        $endpoint->post('', Clase::class . ':create');
+        $endpoint->put('/{id}', Clase::class . ':update');
+        $endpoint->delete('/{id}', Clase::class . ':delete');
+    });
+
+    $api->group('/reservas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Reserva::class . ':filter');
+        $endpoint->get('/socio/{id}', Reserva::class . ':readSocio');
+        $endpoint->get('[/{id}]', Reserva::class . ':read');
+        $endpoint->post('', Reserva::class . ':create');
+        $endpoint->patch('/cancel/{id}', Reserva::class . ':cancel');
+    });
+
     $api->get('/disciplinas[/{id}]', Catalogo::class . ':readDisciplinas');
     $api->get('/ejercicios[/{id}]', Catalogo::class . ':readEjercicios');
 });
