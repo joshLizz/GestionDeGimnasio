@@ -1,0 +1,91 @@
+@if (auth.autenticado()) {
+  <a class="saltar" href="#contenido" (click)="$event.preventDefault(); contenido.focus()">
+    Saltar al contenido
+  </a>
+
+  <header>
+    <mat-toolbar class="barra">
+      <button
+        matIconButton
+        type="button"
+        (click)="lateral.toggle()"
+        [attr.aria-label]="lateral.opened ? 'Cerrar menú' : 'Abrir menú'"
+        [attr.aria-expanded]="lateral.opened"
+        aria-controls="menu-lateral"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <a routerLink="/home" class="marca">
+        <mat-icon aria-hidden="true">fitness_center</mat-icon>
+        <span>Gestión de Gimnasio</span>
+      </a>
+
+      <span class="espacio"></span>
+
+      <span class="usuario">{{ auth.usuario()?.nombre }}</span>
+      <button
+        matIconButton
+        type="button"
+        [matMenuTriggerFor]="menuCuenta"
+        aria-label="Opciones de la cuenta"
+        matTooltip="Mi cuenta"
+      >
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #menuCuenta="matMenu" xPosition="before">
+        <div class="cuenta" role="presentation">
+          <strong>{{ auth.usuario()?.nombre }}</strong>
+          <span>{{ nombreRol() }} · {{ auth.usuario()?.username }}</span>
+        </div>
+        <mat-divider />
+        <button mat-menu-item type="button" (click)="cerrarSesion()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+  </header>
+
+  <mat-sidenav-container class="contenedor">
+    <mat-sidenav
+      #lateral
+      id="menu-lateral"
+      class="lateral"
+      [mode]="esMovil() ? 'over' : 'side'"
+      [opened]="!esMovil()"
+    >
+      <nav aria-label="Menú principal">
+        <mat-nav-list>
+          @for (opcion of menu(); track opcion.ruta) {
+            <a
+              mat-list-item
+              [routerLink]="opcion.ruta"
+              routerLinkActive
+              #activa="routerLinkActive"
+              [activated]="activa.isActive"
+              [attr.aria-current]="activa.isActive ? 'page' : null"
+              (click)="esMovil() && lateral.close()"
+            >
+              <mat-icon matListItemIcon aria-hidden="true">{{ opcion.icono }}</mat-icon>
+              <span matListItemTitle>{{ opcion.etiqueta }}</span>
+            </a>
+          } @empty {
+            <p class="vacio">Todavía no hay opciones para su rol.</p>
+          }
+        </mat-nav-list>
+      </nav>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="contenido">
+      <main id="contenido" #contenido tabindex="-1" class="principal">
+        <router-outlet />
+      </main>
+      <footer class="pie">© {{ anio }} Gestión de Gimnasio</footer>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <main class="sin-sesion">
+    <router-outlet />
+  </main>
+}
