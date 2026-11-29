@@ -1,0 +1,85 @@
+@host = http://localhost:8081/api/socios
+
+### Listar todos los socios
+GET {{host}}
+
+### Buscar socio por id
+GET {{host}}/1
+
+### Socio inexistente
+GET {{host}}/999
+
+### Filtro paginado por nombre
+GET {{host}}/filter/0/10?nombre=mora
+
+### Filtro por cedula y membresia
+GET {{host}}/filter/0/10?cedula=1-1&membresia=Activa
+
+### Socios sin membresia vigente
+GET {{host}}/filter/0/10?membresia=Inactiva
+
+### Paginacion invalida
+GET {{host}}/filter/-1/500
+
+### Membresia actual del socio
+GET {{host}}/1/membresia-actual
+
+### Crear socio
+POST {{host}}
+Content-Type: application/json
+
+{
+    "cedula": "1-2222-3333",
+    "nombre_completo": "Marco Solano Vega",
+    "fecha_nacimiento": "1997-05-20",
+    "telefono": "8899-1122",
+    "username": "msolano",
+    "password": "Gimnasio2026"
+}
+
+### Crear socio con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "cedula": "",
+    "nombre_completo": "",
+    "fecha_nacimiento": "2030-01-01",
+    "username": "",
+    "password": "123"
+}
+
+### Crear socio con cedula repetida
+POST {{host}}
+Content-Type: application/json
+
+{
+    "cedula": "1-1234-0567",
+    "nombre_completo": "Cedula Repetida",
+    "fecha_nacimiento": "1990-01-01",
+    "username": "repetido",
+    "password": "Gimnasio2026"
+}
+
+### Actualizar socio
+PUT {{host}}/21
+Content-Type: application/json
+
+{
+    "telefono": "8899-3344",
+    "nombre_completo": "Marco Solano Vega"
+}
+
+### Actualizar foto del socio
+PATCH {{host}}/foto/21
+Content-Type: application/json
+
+{
+    "foto": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+}
+
+### Eliminar socio con historial
+DELETE {{host}}/1
+
+### Eliminar socio sin historial
+DELETE {{host}}/21

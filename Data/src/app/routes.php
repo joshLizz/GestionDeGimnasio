@@ -17,4 +17,14 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('/verify_token/{id}', Auth::class . ':verifyToken');
         $endpoint->patch('/password/{id}', Auth::class . ':changePassword');
     });
+
+    $api->group('/socios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Socio::class . ':filter');
+        $endpoint->get('/{id}/membresia-actual', Socio::class . ':membresiaActual');
+        $endpoint->get('[/{id}]', Socio::class . ':read');
+        $endpoint->post('', Socio::class . ':create');
+        $endpoint->put('/{id}', Socio::class . ':update');
+        $endpoint->patch('/foto/{id}', Socio::class . ':updateFoto');
+        $endpoint->delete('/{id}', Socio::class . ':delete');
+    });
 });
