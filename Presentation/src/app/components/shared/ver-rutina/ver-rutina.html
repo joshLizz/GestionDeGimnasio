@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>Rutina de {{ rutina.nombre_socio }}</h2>
+
+<mat-dialog-content>
+  <app-vista-rutina [rutina]="rutina" />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="imprimir()">
+    <mat-icon>picture_as_pdf</mat-icon>
+    Imprimir
+  </button>
+  <button matButton="filled" type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

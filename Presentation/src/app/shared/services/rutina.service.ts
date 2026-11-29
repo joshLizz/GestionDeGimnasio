@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Signal, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { recursoPaginado } from '../helpers/recurso-paginado';
-import { RespuestaAccion } from '../models/api.model';
+import { RespuestaAccion, RespuestaData } from '../models/api.model';
 import {
   FiltroRutinas,
   Rutina,
@@ -25,11 +26,24 @@ export class RutinaService {
     return recursoData<RutinaDetalle>(() => (id() ? `${URL}/${id()}` : undefined));
   }
 
+  // Lectura puntual para abrir el formulario de edición o imprimir con los datos actuales.
+  obtener(id: number): Observable<RutinaDetalle> {
+    return this.http
+      .get<RespuestaData<RutinaDetalle>>(`${URL}/${id}`)
+      .pipe(map((respuesta) => respuesta.data));
+  }
+
   // data es null si el socio no tiene una rutina activa.
   activaDelSocio(socioId: Signal<number | null | undefined>) {
     return recursoData<RutinaDetalle | null>(() =>
       socioId() ? `${URL}/socio/${socioId()}/activa` : undefined,
     );
+  }
+
+  obtenerActiva(socioId: number): Observable<RutinaDetalle | null> {
+    return this.http
+      .get<RespuestaData<RutinaDetalle | null>>(`${URL}/socio/${socioId}/activa`)
+      .pipe(map((respuesta) => respuesta.data));
   }
 
   // Historial sin ejercicios.

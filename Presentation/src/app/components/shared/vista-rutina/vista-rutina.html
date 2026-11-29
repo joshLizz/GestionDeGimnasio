@@ -1,0 +1,52 @@
+@let r = rutina();
+<header class="mb-2">
+  <p class="m-0 text-lg font-medium">{{ r.nombre }}</p>
+  @if (r.objetivo) {
+    <p class="m-0">Objetivo: {{ r.objetivo }}</p>
+  }
+  <p class="subtitulo">
+    {{ r.fecha_inicio | date: 'd MMM y'
+    }}{{ r.fecha_fin ? ' – ' + (r.fecha_fin | date: 'd MMM y') : '' }} · Entrenador
+    {{ r.nombre_entrenador }} ·
+    <span
+      class="estado"
+      [class.estado-ok]="r.estado === 'Activa'"
+      [class.estado-neutro]="r.estado !== 'Activa'"
+      >{{ r.estado }}</span
+    >
+  </p>
+</header>
+
+@if (dias().length === 0) {
+  <p class="subtitulo">La rutina no tiene ejercicios.</p>
+} @else {
+  <mat-tab-group
+    mat-stretch-tabs="false"
+    animationDuration="0ms"
+    [selectedIndex]="pestanaInicial()"
+  >
+    @for (dia of dias(); track dia.valor) {
+      <mat-tab [label]="dia.nombre + ' (' + dia.ejercicios.length + ')'">
+        <ol class="m-0 list-none divide-y divide-[var(--mat-sys-outline-variant)] p-0">
+          @for (e of dia.ejercicios; track e.id) {
+            <li class="flex items-start justify-between gap-3 py-3">
+              <div>
+                <p class="m-0 font-medium">{{ e.nombre_ejercicio }}</p>
+                <p class="subtitulo">{{ e.grupo_muscular }}</p>
+                @if (e.notas) {
+                  <p class="m-0 mt-1 text-sm">{{ e.notas }}</p>
+                }
+              </div>
+              <div class="shrink-0 text-right">
+                <p class="m-0 text-lg font-medium">{{ e.series }} × {{ e.repeticiones }}</p>
+                @if (e.peso_kg !== null) {
+                  <p class="subtitulo">{{ e.peso_kg }} kg</p>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </mat-tab>
+    }
+  </mat-tab-group>
+}
