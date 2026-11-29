@@ -1,0 +1,107 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Hola, {{ nombre() }}</h1>
+  <p class="subtitulo">{{ hoy }}</p>
+</header>
+
+<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+  <section
+    class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-labelledby="titulo-membresia"
+  >
+    <h2 id="titulo-membresia" class="m-0 mb-2 flex items-center gap-2 text-base font-medium">
+      <mat-icon aria-hidden="true">card_membership</mat-icon>
+      Mi membresía
+    </h2>
+    @if (membresia(); as m) {
+      <p class="m-0 text-lg font-medium">{{ m.plan }}</p>
+      <p class="subtitulo">Vence el {{ m.fecha_fin | date: 'd MMM y' }}</p>
+      <p class="mt-2 mb-0">
+        <span
+          class="estado"
+          [class.estado-ok]="m.dias_restantes > 7"
+          [class.estado-alerta]="m.dias_restantes <= 7"
+        >
+          {{ m.dias_restantes === 1 ? 'Queda 1 día' : 'Quedan ' + m.dias_restantes + ' días' }}
+        </span>
+      </p>
+    } @else if (membresiaRecurso.isLoading()) {
+      <p class="subtitulo">Cargando…</p>
+    } @else {
+      <p class="m-0">No tiene una membresía vigente.</p>
+      <p class="subtitulo">Acérquese a recepción para activarla.</p>
+    }
+  </section>
+
+  <section
+    class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-labelledby="titulo-entrada"
+  >
+    <h2 id="titulo-entrada" class="m-0 mb-2 flex items-center gap-2 text-base font-medium">
+      <mat-icon aria-hidden="true">how_to_reg</mat-icon>
+      Entrada de hoy
+    </h2>
+    @if (entradaHoy(); as hora) {
+      <p class="m-0" role="status">
+        <span class="estado estado-ok">Registrada a las {{ hora | date: 'h:mm a' }}</span>
+      </p>
+    } @else {
+      <p class="subtitulo mb-3">Marque su entrada al llegar al gimnasio.</p>
+      <a matButton="filled" routerLink="/socio/checkin" class="w-full sm:w-auto">
+        <mat-icon>login</mat-icon>
+        Registrar mi entrada
+      </a>
+    }
+  </section>
+
+  <section
+    class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-labelledby="titulo-reservas"
+  >
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 id="titulo-reservas" class="m-0 flex items-center gap-2 text-base font-medium">
+        <mat-icon aria-hidden="true">event_available</mat-icon>
+        Próximas clases
+      </h2>
+      <a matButton routerLink="/socio/reservas">Ver todas</a>
+    </div>
+    @for (r of proximas(); track r.id) {
+      <p class="m-0 border-t border-[var(--mat-sys-outline-variant)] py-2 first-of-type:border-t-0">
+        <span class="font-medium">{{ r.disciplina }}</span>
+        <span class="subtitulo block">
+          {{ r.fecha_clase | date: 'EEE d MMM' }} · {{ horaCorta(r.hora_inicio) }} ·
+          {{ r.sala ?? 'Sin sala' }}
+        </span>
+      </p>
+    } @empty {
+      <p class="subtitulo mb-3">No tiene clases reservadas.</p>
+      <a matButton="tonal" routerLink="/socio/horario">Reservar una clase</a>
+    }
+  </section>
+
+  <section
+    class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-labelledby="titulo-rutina"
+  >
+    <div class="mb-2 flex items-center justify-between gap-2">
+      <h2 id="titulo-rutina" class="m-0 flex items-center gap-2 text-base font-medium">
+        <mat-icon aria-hidden="true">fitness_center</mat-icon>
+        Mi rutina
+      </h2>
+      <a matButton routerLink="/socio/rutina">Abrir</a>
+    </div>
+    @if (rutinaDeHoy(); as r) {
+      <p class="m-0 font-medium">{{ r.nombre }}</p>
+      <p class="subtitulo">
+        {{
+          r.ejercicios === 0
+            ? 'Hoy es día de descanso.'
+            : r.ejercicios === 1
+              ? '1 ejercicio para hoy.'
+              : r.ejercicios + ' ejercicios para hoy.'
+        }}
+      </p>
+    } @else {
+      <p class="subtitulo">Su entrenador aún no le ha asignado una rutina.</p>
+    }
+  </section>
+</div>
