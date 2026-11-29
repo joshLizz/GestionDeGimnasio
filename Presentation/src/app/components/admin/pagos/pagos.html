@@ -1,0 +1,95 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Pagos</h1>
+    <p class="subtitulo">Los pagos se registran al crear o renovar una membresía.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button
+      matButton="tonal"
+      type="button"
+      (click)="exportar('csv')"
+      [disabled]="lista.filas().length === 0"
+    >
+      <mat-icon>table_view</mat-icon>
+      CSV
+    </button>
+    <button
+      matButton="tonal"
+      type="button"
+      (click)="exportar('pdf')"
+      [disabled]="lista.filas().length === 0"
+    >
+      <mat-icon>picture_as_pdf</mat-icon>
+      PDF
+    </button>
+  </div>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Desde</mat-label>
+    <input matInput type="date" [formField]="filtro.desde" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Hasta</mat-label>
+    <input matInput type="date" [formField]="filtro.hasta" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Método</mat-label>
+    <mat-select [formField]="filtro.metodo">
+      <mat-option value="">Todos</mat-option>
+      @for (metodo of metodos; track metodo) {
+        <mat-option [value]="metodo">{{ metodo }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Socio (nombre o cédula)</mat-label>
+    <input matInput [formField]="filtro.socio" />
+  </mat-form-field>
+</section>
+
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+  <p class="m-0 text-lg" aria-live="polite">
+    Total del filtro:
+    <strong>{{ montoTotal() | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}</strong>
+    <span class="subtitulo">· {{ lista.total() }} pagos</span>
+  </p>
+  <button matButton type="button" (click)="limpiar()">
+    <mat-icon>filter_alt_off</mat-icon>
+    Limpiar filtros
+  </button>
+</div>
+
+<app-tabla-paginada [datos]="lista" etiqueta="Paginación de pagos">
+  <table mat-table [dataSource]="lista.filas()" class="tabla">
+    <ng-container matColumnDef="fecha">
+      <th mat-header-cell *matHeaderCellDef>Fecha</th>
+      <td mat-cell *matCellDef="let p">{{ aFechaHora(p.fecha_pago) | date: 'd MMM y, h:mm a' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="socio">
+      <th mat-header-cell *matHeaderCellDef>Socio</th>
+      <td mat-cell *matCellDef="let p">
+        <a [routerLink]="['/admin/socios', p.socio_id]">{{ p.nombre_socio }}</a>
+        <div class="subtitulo">{{ p.cedula }}</div>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="plan">
+      <th mat-header-cell *matHeaderCellDef>Plan</th>
+      <td mat-cell *matCellDef="let p">{{ p.nombre_plan }}</td>
+    </ng-container>
+    <ng-container matColumnDef="metodo">
+      <th mat-header-cell *matHeaderCellDef>Método</th>
+      <td mat-cell *matCellDef="let p">{{ p.metodo }}</td>
+    </ng-container>
+    <ng-container matColumnDef="monto">
+      <th mat-header-cell *matHeaderCellDef class="text-right!">Monto</th>
+      <td mat-cell *matCellDef="let p" class="text-right!">
+        {{ p.monto | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</app-tabla-paginada>
