@@ -35,6 +35,11 @@ describe('errorInterceptor', () => {
     expect(notificacion.aviso).toHaveBeenCalledWith('La clase no tiene cupo disponible.');
   });
 
+  it('quita el prefijo "Error:" de los mensajes de los procedimientos', () => {
+    fallar(409, { error: 'Error: El socio ya registró su entrada hoy.' });
+    expect(notificacion.aviso).toHaveBeenCalledWith('El socio ya registró su entrada hoy.');
+  });
+
   it('404 y 422 los muestra la vista, no el snackbar', () => {
     fallar(404, { error: 'Socio no encontrado.' });
     fallar(422, { errors: { cedula: 'Formato inválido.' } });

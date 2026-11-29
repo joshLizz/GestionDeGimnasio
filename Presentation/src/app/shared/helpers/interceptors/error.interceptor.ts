@@ -11,7 +11,9 @@ export const SIN_AVISO = new HttpContextToken<boolean>(() => false);
 export const esErrorDeConexion = (status: number) => status === 0 || status >= 500;
 
 export function mensajeDeError(error: HttpErrorResponse): string {
-  const texto: string | null = typeof error.error?.error === 'string' ? error.error.error : null;
+  // Los procedimientos almacenados responden 'Error: ...'; el prefijo no aporta nada al usuario.
+  const texto: string | null =
+    typeof error.error?.error === 'string' ? error.error.error.replace(/^Error:\s*/, '') : null;
   switch (error.status) {
     case 0:
       return 'No hay conexión con el servidor. Revise su red e intente de nuevo.';
