@@ -1,0 +1,71 @@
+<header class="mb-3">
+  <h1 class="titulo-pagina">Horario</h1>
+  <p class="subtitulo">Reserve con hasta 14 días de anticipación.</p>
+</header>
+
+@if (!membresia()) {
+  <p class="estado estado-alerta mb-3 whitespace-normal! p-3!" role="note">
+    Necesita una membresía vigente en la fecha de la clase para reservar.
+  </p>
+}
+
+<mat-chip-listbox
+  class="mb-3 block"
+  aria-label="Día de la semana"
+  [value]="dia()"
+  (change)="$event.value && dia.set($event.value)"
+>
+  @for (d of dias; track d.valor) {
+    <mat-chip-option [value]="d.valor">{{ d.nombre.slice(0, 3) }}</mat-chip-option>
+  }
+</mat-chip-listbox>
+
+@if (clasesRecurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando horario" />
+}
+
+<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+  @for (item of clasesDelDia(); track item.clase.id) {
+    <article class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4">
+      <p class="m-0 text-lg font-medium">{{ item.clase.nombre_disciplina }}</p>
+      <p class="subtitulo">
+        {{ horaCorta(item.clase.hora_inicio) }} – {{ horaCorta(item.clase.hora_fin) }} ·
+        {{ item.clase.nombre_entrenador }} · {{ item.clase.sala ?? 'Sin sala' }}
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        @for (f of item.fechas; track f.fecha) {
+          @if (f.reservada) {
+            <span class="estado estado-ok inline-flex items-center gap-1 py-2!">
+              <mat-icon class="text-[18px]! h-[18px]! w-[18px]!" aria-hidden="true">check</mat-icon>
+              {{ f.fecha | date: 'EEE d MMM' }} reservada
+            </span>
+          } @else {
+            <button
+              matButton="tonal"
+              type="button"
+              (click)="reservar(item.clase, f.fecha)"
+              [disabled]="enviando() !== null"
+              [attr.aria-label]="
+                'Reservar ' +
+                item.clase.nombre_disciplina +
+                ' el ' +
+                (f.fecha | date: 'EEEE d MMMM')
+              "
+            >
+              {{ enviando() === item.clase.id + '-' + f.fecha ? 'Reservando…' : 'Reservar ' }}
+              @if (enviando() !== item.clase.id + '-' + f.fecha) {
+                {{ f.fecha | date: 'EEE d MMM' }}
+              }
+            </button>
+          }
+        } @empty {
+          <p class="subtitulo">Sin fechas disponibles.</p>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (!clasesRecurso.isLoading()) {
+      <p class="subtitulo">No hay clases este día.</p>
+    }
+  }
+</div>
