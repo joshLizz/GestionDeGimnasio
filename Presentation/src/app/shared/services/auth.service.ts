@@ -1,8 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, finalize, map, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { SIN_AVISO } from '../helpers/interceptors/error.interceptor';
 import { RespuestaAccion } from '../models/api.model';
 import { CambioPassword, Credenciales, RespuestaLogin, UsuarioSesion } from '../models/auth.model';
 import { INICIO_POR_ROL } from '../models/roles';
@@ -45,9 +46,11 @@ export class AuthService {
     });
   }
 
+  // La pantalla de login muestra sus propios errores, por eso se pide SIN_AVISO.
   login(credenciales: Credenciales): Observable<UsuarioSesion> {
     this.limpiarSesion();
-    return this.http.post<RespuestaLogin>(`${API_AUTH}/login`, credenciales).pipe(
+    const context = new HttpContext().set(SIN_AVISO, true);
+    return this.http.post<RespuestaLogin>(`${API_AUTH}/login`, credenciales, { context }).pipe(
       tap((respuesta) => this.iniciarSesion(respuesta)),
       map((respuesta) => respuesta.usuario),
     );

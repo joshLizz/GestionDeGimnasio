@@ -1,0 +1,73 @@
+<section class="pagina" aria-labelledby="titulo-login">
+  <mat-card class="tarjeta" appearance="outlined">
+    <header class="encabezado">
+      <mat-icon class="logo" aria-hidden="true">fitness_center</mat-icon>
+      <h1 id="titulo-login">Gestión de Gimnasio</h1>
+      <p>Ingrese con su usuario y contraseña</p>
+    </header>
+
+    @if (aviso(); as texto) {
+      <p class="aviso" role="status">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>{{ texto }}</span>
+      </p>
+    }
+
+    <form [formRoot]="formulario" class="campos">
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+        <input
+          matInput
+          [formField]="formulario.username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        <mat-error>{{ formulario.username().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+        <input
+          matInput
+          [type]="verPassword() ? 'text' : 'password'"
+          [formField]="formulario.password"
+          autocomplete="current-password"
+        />
+        <button
+          matIconButton
+          matSuffix
+          type="button"
+          (click)="verPassword.update((ver) => !ver)"
+          [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="verPassword()"
+        >
+          <mat-icon>{{ verPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>{{ formulario.password().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      @if (errorServidor(); as texto) {
+        <p class="error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ texto }}</span>
+        </p>
+      }
+
+      <button
+        matButton="filled"
+        type="submit"
+        class="entrar"
+        [disabled]="formulario().submitting()"
+      >
+        @if (formulario().submitting()) {
+          <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Ingresando" />
+        } @else {
+          Iniciar sesión
+        }
+      </button>
+    </form>
+  </mat-card>
+</section>

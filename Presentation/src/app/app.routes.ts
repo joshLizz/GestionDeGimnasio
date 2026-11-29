@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { authGuard } from './shared/helpers/guards/auth.guard';
+import { authGuard, invitadoGuard } from './shared/helpers/guards/auth.guard';
 import { Roles } from './shared/models/roles';
 import { AuthService } from './shared/services/auth.service';
 
@@ -9,6 +9,12 @@ import { AuthService } from './shared/services/auth.service';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', redirectTo: () => inject(AuthService).rutaInicio() },
+  {
+    path: 'login',
+    title: 'Iniciar sesión · Gestión de Gimnasio',
+    canActivate: [invitadoGuard],
+    loadComponent: () => import('./components/login/login').then((m) => m.Login),
+  },
   {
     path: 'admin',
     canActivate: [authGuard],
