@@ -1,0 +1,75 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Planes</h1>
+    <p class="subtitulo">
+      Los planes inactivos se conservan en el historial pero no se ofrecen en membresías nuevas.
+    </p>
+  </div>
+  <button matButton="filled" type="button" (click)="abrir()">
+    <mat-icon>add</mat-icon>
+    Nuevo plan
+  </button>
+</header>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando planes" />
+}
+
+<div class="overflow-x-auto rounded-xl border border-[var(--mat-sys-outline-variant)]">
+  <table mat-table [dataSource]="lista()" class="tabla">
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Plan</th>
+      <td mat-cell *matCellDef="let plan">{{ plan.nombre }}</td>
+    </ng-container>
+    <ng-container matColumnDef="duracion">
+      <th mat-header-cell *matHeaderCellDef>Duración</th>
+      <td mat-cell *matCellDef="let plan">{{ plan.duracion_dias }} días</td>
+    </ng-container>
+    <ng-container matColumnDef="precio">
+      <th mat-header-cell *matHeaderCellDef>Precio</th>
+      <td mat-cell *matCellDef="let plan">
+        {{ plan.precio | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let plan">
+        <span class="estado" [class.estado-ok]="plan.activo" [class.estado-neutro]="!plan.activo">
+          {{ plan.activo ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="acciones">
+        <span class="sr-only">Acciones</span>
+      </th>
+      <td mat-cell *matCellDef="let plan" class="acciones">
+        <button
+          matIconButton
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Acciones del plan ' + plan.nombre"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="abrir(plan)">
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+          <button mat-menu-item type="button" (click)="cambiarEstado(plan, !plan.activo)">
+            <mat-icon>{{ plan.activo ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+            <span>{{ plan.activo ? 'Desactivar' : 'Activar' }}</span>
+          </button>
+          <button mat-menu-item type="button" (click)="eliminar(plan)">
+            <mat-icon>delete</mat-icon>
+            <span>Eliminar</span>
+          </button>
+        </mat-menu>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</div>

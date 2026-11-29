@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>{{ plan ? 'Editar plan' : 'Nuevo plan' }}</h2>
+
+<form [formRoot]="formulario">
+  <mat-dialog-content class="flex! flex-col gap-1">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput [formField]="formulario.nombre" />
+      <mat-error>{{ formulario.nombre().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Duración (días)</mat-label>
+        <input matInput type="number" inputmode="numeric" [formField]="formulario.duracion_dias" />
+        <mat-error>{{ formulario.duracion_dias().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Precio</mat-label>
+        <span matTextPrefix>₡&nbsp;</span>
+        <input matInput type="number" inputmode="decimal" [formField]="formulario.precio" />
+        <mat-error>{{ formulario.precio().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-checkbox [formField]="formulario.activo">Disponible para nuevas membresías</mat-checkbox>
+
+    @if (error(); as texto) {
+      <p class="estado estado-error mt-2 whitespace-normal! p-3!" role="alert">{{ texto }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+      @if (formulario().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Guardando" />
+      } @else {
+        Guardar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>
