@@ -1,0 +1,77 @@
+<header class="mb-3">
+  <h1 class="titulo-pagina">Historial</h1>
+  <p class="subtitulo">
+    {{ asistidas() }} clases asistidas · {{ entradas().length }} entradas al gimnasio
+  </p>
+</header>
+
+@if (reservasRecurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando historial" />
+}
+
+<mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+  <mat-tab label="Clases">
+    <ul class="m-0 list-none p-0">
+      @for (r of clases(); track r.id) {
+        <li
+          class="flex items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-3"
+        >
+          <div>
+            <p class="m-0">{{ r.disciplina }}</p>
+            <p class="subtitulo">
+              {{ r.fecha_clase | date: 'd MMM y' }} · {{ horaCorta(r.hora_inicio) }} ·
+              {{ r.entrenador }}
+            </p>
+          </div>
+          <span
+            class="estado"
+            [class.estado-ok]="r.estado === 'Asistió'"
+            [class.estado-neutro]="r.estado === 'Cancelada'"
+            [class.estado-alerta]="r.estado === 'Reservada'"
+          >
+            {{ r.estado === 'Reservada' ? 'No asistió' : r.estado }}
+          </span>
+        </li>
+      } @empty {
+        <li class="subtitulo py-4">Aún no hay clases en su historial.</li>
+      }
+    </ul>
+  </mat-tab>
+
+  <mat-tab label="Entradas">
+    <ul class="m-0 list-none p-0">
+      @for (a of entradas(); track a.id) {
+        <li class="border-b border-[var(--mat-sys-outline-variant)] py-3">
+          {{ aFechaHora(a.fecha_hora_entrada) | date: 'EEEE d MMM y, h:mm a' }}
+        </li>
+      } @empty {
+        <li class="subtitulo py-4">Aún no ha registrado entradas.</li>
+      }
+    </ul>
+  </mat-tab>
+
+  <mat-tab label="Membresías">
+    <ul class="m-0 list-none p-0">
+      @for (m of membresias(); track m.id) {
+        <li
+          class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-3"
+        >
+          <div>
+            <p class="m-0">{{ m.nombre_plan }} · {{ colones(m.total_pagado) }}</p>
+            <p class="subtitulo">
+              {{ m.fecha_inicio | date: 'd MMM y' }} – {{ m.fecha_fin | date: 'd MMM y' }}
+            </p>
+          </div>
+          <span
+            class="estado"
+            [class.estado-ok]="m.estado === 'Activa'"
+            [class.estado-neutro]="m.estado !== 'Activa'"
+            >{{ m.estado }}</span
+          >
+        </li>
+      } @empty {
+        <li class="subtitulo py-4">Aún no tiene membresías registradas.</li>
+      }
+    </ul>
+  </mat-tab>
+</mat-tab-group>
