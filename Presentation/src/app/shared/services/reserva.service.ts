@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Signal, inject } from '@angular/core';
 import { recursoPaginado } from '../helpers/recurso-paginado';
 import { RespuestaAccion } from '../models/api.model';
-import { FiltroReservas, Reserva, ReservaNueva } from '../models/clase.model';
+import { FiltroReservas, Reserva, ReservaNueva, ReservaSocio } from '../models/clase.model';
 import { API, OpcionesEscritura, recursoData } from './api';
 
 const URL = `${API}/reservas`;
@@ -16,7 +16,7 @@ export class ReservaService {
   }
 
   delSocio(socioId: Signal<number | null | undefined>) {
-    return recursoData<Reserva[]>(() => (socioId() ? `${URL}/socio/${socioId()}` : undefined));
+    return recursoData<ReservaSocio[]>(() => (socioId() ? `${URL}/socio/${socioId()}` : undefined));
   }
 
   // Para el socio, el backend toma el socio_id del token. 409: sin cupo, duplicada o sin membresía vigente.

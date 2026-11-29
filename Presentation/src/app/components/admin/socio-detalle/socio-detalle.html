@@ -140,9 +140,7 @@
           </ng-container>
           <ng-container matColumnDef="clase">
             <th mat-header-cell *matHeaderCellDef>Clase</th>
-            <td mat-cell *matCellDef="let r">
-              {{ r.nombre_disciplina }} · {{ r.nombre_entrenador }}
-            </td>
+            <td mat-cell *matCellDef="let r">{{ r.disciplina }} · {{ r.entrenador }}</td>
           </ng-container>
           <ng-container matColumnDef="estado">
             <th mat-header-cell *matHeaderCellDef>Estado</th>

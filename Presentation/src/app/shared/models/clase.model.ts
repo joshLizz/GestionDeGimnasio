@@ -68,6 +68,19 @@ export interface Reserva {
 }
 
 // Para el socio, el backend ignora socio_id y usa el del token.
+// GET /reservas/socio/{id}: historial del socio, de la fecha más reciente a la más antigua.
+export interface ReservaSocio {
+  id: number;
+  fecha_clase: string;
+  estado: EstadoReserva;
+  clase_id: number;
+  disciplina: string;
+  hora_inicio: string;
+  hora_fin: string;
+  sala: string | null;
+  entrenador: string;
+}
+
 export interface ReservaNueva {
   socio_id?: number;
   clase_id: number;
