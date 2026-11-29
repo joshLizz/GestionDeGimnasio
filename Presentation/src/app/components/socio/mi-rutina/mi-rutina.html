@@ -1,0 +1,54 @@
+<header class="mb-3 flex flex-wrap items-end justify-between gap-3">
+  <h1 class="titulo-pagina">Mi rutina</h1>
+  @if (activa()) {
+    <button matButton="tonal" type="button" (click)="imprimir()">
+      <mat-icon>picture_as_pdf</mat-icon>
+      Descargar PDF
+    </button>
+  }
+</header>
+
+@if (activaRecurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando rutina" />
+}
+
+@if (activa(); as rutina) {
+  <section
+    class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-4"
+    aria-label="Rutina activa"
+  >
+    <app-vista-rutina [rutina]="rutina" />
+  </section>
+} @else if (!activaRecurso.isLoading()) {
+  <p class="subtitulo">No tiene una rutina activa. Pídale a un entrenador que le asigne una.</p>
+}
+
+@if (anteriores().length > 0) {
+  <section class="mt-6" aria-labelledby="titulo-anteriores">
+    <h2 id="titulo-anteriores" class="m-0 mb-2 text-base font-medium">Rutinas anteriores</h2>
+    <ul class="m-0 list-none p-0">
+      @for (r of anteriores(); track r.id) {
+        <li
+          class="flex items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-2"
+        >
+          <div>
+            <p class="m-0">{{ r.nombre }}</p>
+            <p class="subtitulo">
+              {{ r.fecha_inicio | date: 'd MMM y'
+              }}{{ r.fecha_fin ? ' – ' + (r.fecha_fin | date: 'd MMM y') : '' }} ·
+              {{ r.nombre_entrenador }}
+            </p>
+          </div>
+          <button
+            matButton
+            type="button"
+            (click)="ver(r)"
+            [attr.aria-label]="'Ver la rutina ' + r.nombre"
+          >
+            Ver
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
