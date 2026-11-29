@@ -5,7 +5,8 @@ import { PageEvent } from '@angular/material/paginator';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { RespuestaPaginada } from '../models/api.model';
 
-export type Filtros = Record<string, string | number | boolean | null | undefined>;
+// Cualquier objeto de filtros (FiltroSocios, FiltroPagos...); los valores vacíos no se envían.
+export type Filtros = object;
 
 export const TAMANOS_PAGINA = [10, 25, 50, 100];
 
@@ -17,9 +18,13 @@ interface Pagina {
 // Quita filtros vacíos para no enviar ?cedula=&nombre= a la API.
 function limpiar(filtros: Filtros): Record<string, string | number | boolean> {
   const params: Record<string, string | number | boolean> = {};
-  for (const [clave, valor] of Object.entries(filtros)) {
+  for (const [clave, valor] of Object.entries(filtros) as [string, unknown][]) {
     const limpio = typeof valor === 'string' ? valor.trim() : valor;
-    if (limpio !== '' && limpio !== null && limpio !== undefined) {
+    if (
+      typeof limpio === 'number' ||
+      typeof limpio === 'boolean' ||
+      (typeof limpio === 'string' && limpio !== '')
+    ) {
       params[clave] = limpio;
     }
   }
