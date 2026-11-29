@@ -27,4 +27,22 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->patch('/foto/{id}', Socio::class . ':updateFoto');
         $endpoint->delete('/{id}', Socio::class . ':delete');
     });
+
+    $api->group('/entrenadores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Entrenador::class . ':filter');
+        $endpoint->get('[/{id}]', Entrenador::class . ':read');
+        $endpoint->post('', Entrenador::class . ':create');
+        $endpoint->put('/{id}', Entrenador::class . ':update');
+        $endpoint->delete('/{id}', Entrenador::class . ':delete');
+    });
+
+    $api->group('/planes', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Plan::class . ':read');
+        $endpoint->post('', Plan::class . ':create');
+        $endpoint->put('/{id}', Plan::class . ':update');
+        $endpoint->delete('/{id}', Plan::class . ':delete');
+    });
+
+    $api->get('/disciplinas[/{id}]', Catalogo::class . ':readDisciplinas');
+    $api->get('/ejercicios[/{id}]', Catalogo::class . ':readEjercicios');
 });

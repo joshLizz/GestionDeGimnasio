@@ -1,0 +1,58 @@
+@host = http://localhost:8081/api/planes
+
+### Listar planes
+GET {{host}}
+
+### Listar solo planes activos
+GET {{host}}?activos=1
+
+### Buscar plan por id
+GET {{host}}/1
+
+### Plan inexistente
+GET {{host}}/999
+
+### Crear plan
+POST {{host}}
+Content-Type: application/json
+
+{
+    "nombre": "Quincenal",
+    "duracion_dias": 15,
+    "precio": 14000
+}
+
+### Crear plan con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "nombre": "",
+    "duracion_dias": 0,
+    "precio": -5
+}
+
+### Crear plan con nombre repetido
+POST {{host}}
+Content-Type: application/json
+
+{
+    "nombre": "Mensual",
+    "duracion_dias": 30,
+    "precio": 25000
+}
+
+### Actualizar precio y desactivar plan
+PUT {{host}}/5
+Content-Type: application/json
+
+{
+    "precio": 15000,
+    "activo": false
+}
+
+### Eliminar plan con membresias
+DELETE {{host}}/1
+
+### Eliminar plan sin membresias
+DELETE {{host}}/5

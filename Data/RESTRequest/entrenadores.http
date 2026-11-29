@@ -1,0 +1,66 @@
+@host = http://localhost:8081/api/entrenadores
+
+### Listar entrenadores
+GET {{host}}
+
+### Buscar entrenador por id
+GET {{host}}/1
+
+### Entrenador inexistente
+GET {{host}}/999
+
+### Filtro paginado por disciplina
+GET {{host}}/filter/0/10?disciplina=yoga
+
+### Filtro paginado por nombre
+GET {{host}}/filter/0/10?nombre=rojas
+
+### Crear entrenador
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 5,
+    "nombre_completo": "Sandra Ulate Mora",
+    "certificacion": "Instructora de Pilates Mat",
+    "telefono": "8123-4567",
+    "username": "sulate",
+    "password": "Gimnasio2026"
+}
+
+### Crear entrenador con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 99,
+    "nombre_completo": "",
+    "username": "",
+    "password": "123"
+}
+
+### Crear entrenador con usuario repetido
+POST {{host}}
+Content-Type: application/json
+
+{
+    "disciplina_id": 2,
+    "nombre_completo": "Usuario Repetido",
+    "username": "lvargas",
+    "password": "Gimnasio2026"
+}
+
+### Actualizar entrenador
+PUT {{host}}/5
+Content-Type: application/json
+
+{
+    "disciplina_id": 6,
+    "telefono": "8123-0000"
+}
+
+### Eliminar entrenador con clases
+DELETE {{host}}/1
+
+### Eliminar entrenador sin clases ni rutinas
+DELETE {{host}}/5

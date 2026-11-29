@@ -1,0 +1,22 @@
+@host = http://localhost:8081/api
+
+### Listar disciplinas
+GET {{host}}/disciplinas
+
+### Buscar disciplina por id
+GET {{host}}/disciplinas/2
+
+### Disciplina inexistente
+GET {{host}}/disciplinas/999
+
+### Listar ejercicios
+GET {{host}}/ejercicios
+
+### Ejercicios por grupo muscular
+GET {{host}}/ejercicios?grupo=Piernas
+
+### Ejercicios por nombre
+GET {{host}}/ejercicios?nombre=press
+
+### Ejercicio inexistente
+GET {{host}}/ejercicios/999
