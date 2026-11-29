@@ -1,0 +1,32 @@
+<header class="mb-2">
+  <h1 class="titulo-pagina">Reportes</h1>
+  <p class="subtitulo">Por defecto muestran los últimos 90 días. El rango máximo es de 366 días.</p>
+</header>
+
+@if (esAdmin) {
+  <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" dynamicHeight>
+    <mat-tab label="Ingresos">
+      <ng-template matTabContent>
+        <div class="pt-4"><app-reporte-ingresos /></div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Membresías">
+      <ng-template matTabContent>
+        <div class="pt-4"><app-reporte-membresias /></div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Asistencia">
+      <ng-template matTabContent>
+        <div class="pt-4"><app-reporte-asistencia /></div>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="Ocupación de clases">
+      <ng-template matTabContent>
+        <div class="pt-4"><app-reporte-ocupacion /></div>
+      </ng-template>
+    </mat-tab>
+  </mat-tab-group>
+} @else {
+  <h2 class="mt-4 text-lg font-medium">Ocupación de mis clases</h2>
+  <app-reporte-ocupacion />
+}

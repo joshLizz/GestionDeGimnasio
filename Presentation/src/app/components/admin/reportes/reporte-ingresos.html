@@ -1,0 +1,98 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <section class="filtros min-w-0 flex-1" aria-label="Filtros de ingresos">
+    <mat-form-field appearance="outline">
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" [formField]="filtro.desde" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" [formField]="filtro.hasta" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Plan</mat-label>
+      <mat-select [formField]="filtro.plan_id">
+        <mat-option value="">Todos</mat-option>
+        @for (plan of planes(); track plan.id) {
+          <mat-option [value]="plan.id">{{ plan.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </section>
+  <div class="flex gap-2">
+    <button matButton="tonal" type="button" (click)="exportar('csv')" [disabled]="!datos()">
+      <mat-icon>table_view</mat-icon>CSV
+    </button>
+    <button matButton="tonal" type="button" (click)="exportar('pdf')" [disabled]="!datos()">
+      <mat-icon>picture_as_pdf</mat-icon>PDF
+    </button>
+  </div>
+</div>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando ingresos" />
+}
+@if (error(); as texto) {
+  <p class="estado estado-error whitespace-normal! p-3!" role="alert">{{ texto }}</p>
+}
+
+@if (datos(); as d) {
+  <div class="my-4 flex flex-wrap gap-8" aria-live="polite">
+    <div>
+      <p class="subtitulo">Total del período</p>
+      <p class="m-0 text-3xl font-medium">{{ colones(d.total) }}</p>
+    </div>
+    <div>
+      <p class="subtitulo">Pagos registrados</p>
+      <p class="m-0 text-3xl font-medium">{{ numero(d.pagos) }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <section>
+      <h3 class="mt-0 text-base font-medium">Ingresos por mes</h3>
+      <app-grafico-barras [datos]="porMes()" titulo="Ingresos por mes" [formato]="colones" />
+    </section>
+    <section class="flex flex-col gap-6">
+      <div>
+        <h3 class="mt-0 text-base font-medium">Por plan</h3>
+        <app-grafico-barras
+          [datos]="porPlan()"
+          titulo="Ingresos por plan"
+          [formato]="colones"
+          [horizontal]="true"
+        />
+      </div>
+      <div>
+        <h3 class="mt-0 text-base font-medium">Por método de pago</h3>
+        <app-grafico-barras
+          [datos]="porMetodo()"
+          titulo="Ingresos por método de pago"
+          [formato]="colones"
+          [horizontal]="true"
+        />
+      </div>
+    </section>
+  </div>
+
+  <h3 class="mt-6 text-base font-medium">Detalle por mes</h3>
+  <div class="overflow-x-auto rounded-xl border border-[var(--mat-sys-outline-variant)]">
+    <table class="tabla text-sm">
+      <thead>
+        <tr class="text-left">
+          <th class="p-3">Mes</th>
+          <th class="p-3 text-right">Pagos</th>
+          <th class="p-3 text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of d.por_mes; track m.mes) {
+          <tr class="border-t border-[var(--mat-sys-outline-variant)]">
+            <td class="p-3">{{ mesCorto(m.mes) }}</td>
+            <td class="p-3 text-right">{{ numero(m.pagos) }}</td>
+            <td class="p-3 text-right">{{ colones(m.total) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

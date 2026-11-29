@@ -1,0 +1,105 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <section class="filtros min-w-0 flex-1" aria-label="Filtros de membresías">
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de corte</mat-label>
+      <input matInput type="date" [formField]="filtro.fecha_corte" />
+    </mat-form-field>
+  </section>
+  <div class="flex gap-2">
+    <button matButton="tonal" type="button" (click)="exportar('csv')" [disabled]="!datos()">
+      <mat-icon>table_view</mat-icon>CSV
+    </button>
+    <button matButton="tonal" type="button" (click)="exportar('pdf')" [disabled]="!datos()">
+      <mat-icon>picture_as_pdf</mat-icon>PDF
+    </button>
+  </div>
+</div>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando membresías" />
+}
+@if (error(); as texto) {
+  <p class="estado estado-error whitespace-normal! p-3!" role="alert">{{ texto }}</p>
+}
+
+@if (datos(); as d) {
+  <section class="my-4" aria-labelledby="titulo-estados">
+    <h3 id="titulo-estados" class="mt-0 text-base font-medium">
+      Estado de las membresías al {{ d.fecha_corte | date: 'd MMM y' }}
+    </h3>
+    <!-- Barra segmentada: una sola cantidad total dividida por estado, con 2 px de separación. -->
+    <div
+      class="flex h-7 gap-[2px]"
+      role="img"
+      [attr.aria-label]="
+        'Activas ' +
+        d.activas +
+        ', vencidas ' +
+        d.vencidas +
+        ', canceladas ' +
+        d.canceladas +
+        ', programadas ' +
+        d.programadas
+      "
+    >
+      @for (parte of partes(); track parte.clave) {
+        @if (parte.valor > 0) {
+          <div
+            class="h-full rounded"
+            [style.flex-grow]="parte.valor"
+            [style.background]="parte.color"
+            [title]="parte.nombre + ': ' + parte.valor"
+          ></div>
+        }
+      }
+    </div>
+    <ul class="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-sm">
+      @for (parte of partes(); track parte.clave) {
+        <li class="flex items-center gap-2">
+          <span
+            class="inline-block h-3 w-3 rounded-sm"
+            [style.background]="parte.color"
+            aria-hidden="true"
+          ></span>
+          {{ parte.nombre }}: <strong>{{ numero(parte.valor) }}</strong>
+          <span class="subtitulo">({{ parte.porcentaje.toFixed(0) }} %)</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    <section>
+      <h3 class="mt-0 text-base font-medium">Membresías activas por plan</h3>
+      <app-grafico-barras
+        [datos]="porPlan()"
+        titulo="Membresías activas por plan"
+        [horizontal]="true"
+      />
+    </section>
+    <section>
+      <h3 class="mt-0 text-base font-medium">Por vencer en 7 días ({{ d.por_vencer.length }})</h3>
+      @if (d.por_vencer.length === 0) {
+        <p class="subtitulo">No hay membresías por vencer en los próximos 7 días.</p>
+      } @else {
+        <ul class="m-0 list-none divide-y divide-[var(--mat-sys-outline-variant)] p-0 text-sm">
+          @for (v of d.por_vencer; track v.membresia_id) {
+            <li class="flex items-center justify-between gap-3 py-2">
+              <span>
+                <a class="enlace" [routerLink]="['/admin/socios', v.socio_id]">{{
+                  v.nombre_socio
+                }}</a>
+                <span class="subtitulo block"
+                  >{{ v.nombre_plan }} · {{ v.telefono ?? 'sin teléfono' }}</span
+                >
+              </span>
+              <span class="estado estado-alerta"
+                >{{ v.fecha_fin | date: 'd MMM' }} · {{ v.dias_restantes }} d</span
+              >
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}

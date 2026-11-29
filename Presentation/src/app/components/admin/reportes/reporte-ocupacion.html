@@ -1,0 +1,104 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <section class="filtros min-w-0 flex-1" aria-label="Filtros de ocupación">
+    <mat-form-field appearance="outline">
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" [formField]="filtro.desde" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" [formField]="filtro.hasta" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Disciplina</mat-label>
+      <mat-select [formField]="filtro.disciplina_id">
+        <mat-option value="">Todas</mat-option>
+        @for (disciplina of disciplinas(); track disciplina.id) {
+          <mat-option [value]="disciplina.id">{{ disciplina.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (esAdmin) {
+      <mat-form-field appearance="outline">
+        <mat-label>Entrenador</mat-label>
+        <mat-select [formField]="filtro.entrenador_id">
+          <mat-option value="">Todos</mat-option>
+          @for (entrenador of entrenadores(); track entrenador.id) {
+            <mat-option [value]="entrenador.id">{{ entrenador.nombre_completo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </section>
+  <div class="flex gap-2">
+    <button matButton="tonal" type="button" (click)="exportar('csv')" [disabled]="!datos()">
+      <mat-icon>table_view</mat-icon>CSV
+    </button>
+    <button matButton="tonal" type="button" (click)="exportar('pdf')" [disabled]="!datos()">
+      <mat-icon>picture_as_pdf</mat-icon>PDF
+    </button>
+  </div>
+</div>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando ocupación" />
+}
+@if (error(); as texto) {
+  <p class="estado estado-error whitespace-normal! p-3!" role="alert">{{ texto }}</p>
+}
+
+@if (datos(); as d) {
+  <div class="my-4 flex flex-wrap gap-8" aria-live="polite">
+    <div>
+      <p class="subtitulo">Ocupación general</p>
+      <p class="m-0 text-3xl font-medium">{{ porcentaje(d.ocupacion_general) }}</p>
+    </div>
+    <div>
+      <p class="subtitulo">Reservas</p>
+      <p class="m-0 text-3xl font-medium">{{ numero(d.reservas) }}</p>
+    </div>
+    <div>
+      <p class="subtitulo">Capacidad del período</p>
+      <p class="m-0 text-3xl font-medium">{{ numero(d.capacidad_total) }}</p>
+    </div>
+  </div>
+
+  <section class="mb-6">
+    <h3 class="mt-0 text-base font-medium">Ocupación por clase (reservas sobre capacidad)</h3>
+    <app-grafico-barras
+      [datos]="porClase()"
+      titulo="Porcentaje de ocupación por clase"
+      [formato]="porcentaje"
+      [horizontal]="true"
+      [maximo]="100"
+    />
+  </section>
+
+  <div class="overflow-x-auto rounded-xl border border-[var(--mat-sys-outline-variant)]">
+    <table class="tabla text-sm">
+      <thead>
+        <tr class="text-left">
+          <th class="p-3">Clase</th>
+          <th class="p-3">Entrenador</th>
+          <th class="p-3 text-right">Sesiones</th>
+          <th class="p-3 text-right">Capacidad</th>
+          <th class="p-3 text-right">Reservas</th>
+          <th class="p-3 text-right">Asistieron</th>
+          <th class="p-3 text-right">Ocupación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of d.clases; track c.clase_id) {
+          <tr class="border-t border-[var(--mat-sys-outline-variant)]">
+            <td class="p-3">{{ describirClase(c) }}</td>
+            <td class="p-3">{{ c.nombre_entrenador }}</td>
+            <td class="p-3 text-right">{{ c.sesiones }}</td>
+            <td class="p-3 text-right">{{ c.capacidad_total }}</td>
+            <td class="p-3 text-right">{{ c.reservas }}</td>
+            <td class="p-3 text-right">{{ c.asistieron }}</td>
+            <td class="p-3 text-right">{{ porcentaje(c.ocupacion) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
