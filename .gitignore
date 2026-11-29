@@ -1,0 +1,12 @@
+# Datos de MySQL generados por el contenedor
+mysql97/
+
+# Secretos y configuracion local
+db_password.txt
+.env
+
+# Dependencias y compilados
+vendor/
+node_modules/
+dist/
+.angular/
