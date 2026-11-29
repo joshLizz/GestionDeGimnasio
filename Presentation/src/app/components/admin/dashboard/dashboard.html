@@ -1,0 +1,130 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Hola, {{ auth.usuario()?.nombre }}</h1>
+    <p class="subtitulo">Resumen del gimnasio · {{ datos()?.fecha | date: 'EEEE d MMMM y' }}</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a matButton="tonal" routerLink="/admin/socios">
+      <mat-icon>person_add</mat-icon>
+      Socios
+    </a>
+    <a matButton="filled" routerLink="/admin/membresias">
+      <mat-icon>card_membership</mat-icon>
+      Membresías
+    </a>
+  </div>
+</header>
+
+@if (recurso.isLoading() && !datos()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el resumen" />
+}
+
+@if (recurso.error()) {
+  <p class="estado estado-error" role="alert">
+    No se pudo cargar el resumen.
+    <button matButton type="button" (click)="recurso.reload()">Reintentar</button>
+  </p>
+}
+
+@if (datos(); as d) {
+  <section
+    class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+    aria-label="Indicadores"
+  >
+    <mat-card appearance="outlined">
+      <mat-card-content class="flex items-center gap-4">
+        <mat-icon class="text-[var(--mat-sys-primary)]!" aria-hidden="true">groups</mat-icon>
+        <div>
+          <p class="subtitulo">Socios con membresía activa</p>
+          <p class="m-0 text-3xl font-medium">{{ d.socios_activos }}</p>
+          <p class="subtitulo">de {{ d.total_socios }} registrados</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content class="flex items-center gap-4">
+        <mat-icon class="text-[var(--mat-sys-primary)]!" aria-hidden="true">payments</mat-icon>
+        <div>
+          <p class="subtitulo">Ingresos del mes</p>
+          <p class="m-0 text-3xl font-medium">
+            {{ d.ingresos_mes | currency: 'CRC' : 'symbol-narrow' : '1.0-0' }}
+          </p>
+          <p class="subtitulo">{{ d.pagos_mes }} pagos</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content class="flex items-center gap-4">
+        <mat-icon class="text-[var(--mat-sys-primary)]!" aria-hidden="true">how_to_reg</mat-icon>
+        <div>
+          <p class="subtitulo">Asistencias de hoy</p>
+          <p class="m-0 text-3xl font-medium">{{ d.asistencias_hoy | number }}</p>
+          <p class="subtitulo">{{ d.reservas_hoy }} reservas para hoy</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-content class="flex items-center gap-4">
+        <mat-icon
+          aria-hidden="true"
+          [style.color]="
+            d.membresias_por_vencer > 0 ? 'var(--mat-sys-error)' : 'var(--mat-sys-primary)'
+          "
+          >event_busy</mat-icon
+        >
+        <div>
+          <p class="subtitulo">Membresías por vencer</p>
+          <p class="m-0 text-3xl font-medium">{{ d.membresias_por_vencer }}</p>
+          <p class="subtitulo">en los próximos 7 días</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <section aria-labelledby="titulo-por-vencer">
+    <h2 id="titulo-por-vencer" class="mb-2 text-lg font-medium">Membresías que vencen en 7 días</h2>
+    @if (d.detalle_por_vencer.length === 0) {
+      <p class="subtitulo">No hay membresías por vencer esta semana.</p>
+    } @else {
+      <div class="overflow-x-auto rounded-xl border border-[var(--mat-sys-outline-variant)]">
+        <table mat-table [dataSource]="d.detalle_por_vencer" class="tabla">
+          <ng-container matColumnDef="socio">
+            <th mat-header-cell *matHeaderCellDef>Socio</th>
+            <td mat-cell *matCellDef="let fila">
+              <a [routerLink]="['/admin/socios', fila.socio_id]">{{ fila.nombre_socio }}</a>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="plan">
+            <th mat-header-cell *matHeaderCellDef>Plan</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.nombre_plan }}</td>
+          </ng-container>
+          <ng-container matColumnDef="vence">
+            <th mat-header-cell *matHeaderCellDef>Vence</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.fecha_fin | date: 'd MMM y' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="dias">
+            <th mat-header-cell *matHeaderCellDef>Días</th>
+            <td mat-cell *matCellDef="let fila">
+              <span
+                class="estado"
+                [class.estado-error]="fila.dias_restantes <= 2"
+                [class.estado-alerta]="fila.dias_restantes > 2"
+              >
+                {{ fila.dias_restantes }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="telefono">
+            <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.telefono ?? '—' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+        </table>
+      </div>
+    }
+  </section>
+}
