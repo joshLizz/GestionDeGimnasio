@@ -1,0 +1,84 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Recepción</h1>
+  <p class="subtitulo">
+    Registre la entrada con la cédula del socio. Marca como "Asistió" sus reservas de hoy.
+  </p>
+</header>
+
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+  <section aria-labelledby="titulo-checkin">
+    <h2 id="titulo-checkin" class="sr-only">Registro de entrada</h2>
+    <form [formRoot]="formulario" class="flex flex-wrap items-start gap-3">
+      <mat-form-field appearance="outline" class="min-w-64 flex-1 text-xl">
+        <mat-label>Cédula del socio</mat-label>
+        <mat-icon matPrefix aria-hidden="true">badge</mat-icon>
+        <input
+          #campoCedula
+          matInput
+          [formField]="formulario.cedula"
+          inputmode="numeric"
+          autocomplete="off"
+        />
+        <mat-error>{{ formulario.cedula().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+      <button matButton="filled" type="submit" class="h-14!" [disabled]="formulario().submitting()">
+        @if (formulario().submitting()) {
+          <mat-progress-spinner mode="indeterminate" diameter="20" aria-label="Registrando" />
+        } @else {
+          <span class="flex items-center gap-2">
+            <mat-icon aria-hidden="true">login</mat-icon>
+            Registrar entrada
+          </span>
+        }
+      </button>
+    </form>
+
+    <div aria-live="assertive">
+      @if (resultado(); as r) {
+        <div
+          class="mt-2 flex items-start gap-4 rounded-2xl p-5"
+          [class.estado-ok]="r.tipo === 'ok'"
+          [class.estado-alerta]="r.tipo === 'aviso'"
+          [class.estado-error]="r.tipo === 'error'"
+        >
+          <mat-icon class="h-12! w-12! shrink-0 text-[48px]!" aria-hidden="true">
+            {{ r.tipo === 'ok' ? 'check_circle' : r.tipo === 'aviso' ? 'warning' : 'error' }}
+          </mat-icon>
+          <div>
+            <p class="m-0 text-2xl font-medium">{{ r.titulo }}</p>
+            <p class="m-0 mt-1 text-base">{{ r.detalle }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="titulo-hoy">
+    <h2 id="titulo-hoy" class="mt-0 mb-2 text-lg font-medium">
+      Entradas de hoy ({{ hoy.total() }})
+    </h2>
+    <app-tabla-paginada
+      [datos]="hoy"
+      etiqueta="Paginación de entradas de hoy"
+      textoVacio="Todavía no hay entradas hoy."
+    >
+      <table mat-table [dataSource]="hoy.filas()" class="tabla">
+        <ng-container matColumnDef="hora">
+          <th mat-header-cell *matHeaderCellDef>Hora</th>
+          <td mat-cell *matCellDef="let a">
+            {{ aFechaHora(a.fecha_hora_entrada) | date: 'h:mm a' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="socio">
+          <th mat-header-cell *matHeaderCellDef>Socio</th>
+          <td mat-cell *matCellDef="let a">
+            <a [routerLink]="['/admin/socios', a.socio_id]">{{ a.nombre_socio }}</a>
+            <span class="subtitulo"> · {{ a.cedula }}</span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      </table>
+    </app-tabla-paginada>
+  </section>
+</div>
