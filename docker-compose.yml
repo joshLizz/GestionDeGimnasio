@@ -33,6 +33,23 @@ services:
     ports:
       - 8081:80
 
+  webnegocio:
+    container_name: gym_negocio
+    volumes:
+      - ./Business/public:/var/www/html/public
+      - ./Business/src:/var/www/html/src
+      - ./Business/tests:/var/www/html/tests
+      - ./Business/phpunit.xml:/var/www/html/phpunit.xml:ro
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+    environment:
+      TZ: America/Costa_Rica
+    depends_on:
+      - webdatos
+    ports:
+      - 9091:80
+
 secrets:
   db_password:
     file: ./db_password.txt

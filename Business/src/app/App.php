@@ -1,0 +1,96 @@
+<?php
+
+use Slim\Factory\AppFactory;
+use DI\Container;
+use JimTools\JwtAuth\Decoder\FirebaseDecoder;
+use JimTools\JwtAuth\Exceptions\AuthorizationException;
+use JimTools\JwtAuth\Middleware\JwtAuthentication;
+use JimTools\JwtAuth\Options;
+use JimTools\JwtAuth\Rules\RequestPathRule;
+use JimTools\JwtAuth\Secret;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Exception\HttpException;
+
+require __DIR__ . '/../../vendor/autoload.php';
+
+date_default_timezone_set('America/Costa_Rica');
+
+$container = new Container();
+
+$dotenv = Dotenv\Dotenv::createImmutable('/var/www/html');
+$dotenv->load();
+
+AppFactory::setContainer($container);
+
+$app = AppFactory::create();
+$app->addBodyParsingMiddleware();
+$app->addRoutingMiddleware();
+
+require __DIR__ . '/routes.php';
+require __DIR__ . '/config.php';
+
+$app->add(new JwtAuthentication(
+    new Options(isSecure: false),
+    new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
+    [new RequestPathRule(['/api'], ['/api/auth/login', '/api/auth/refresh-session'])]
+));
+
+$jsonError = function (int $status, string $message) use ($app): ResponseInterface {
+    $response = $app->getResponseFactory()->createResponse($status);
+    $response->getBody()->write(json_encode(['error' => $message], JSON_UNESCAPED_UNICODE));
+    return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
+};
+
+$errorMiddleware = $app->addErrorMiddleware(false, true, false);
+$errorMiddleware->setErrorHandler(AuthorizationException::class,
+    function ($request, AuthorizationException $exception) use ($jsonError) {
+        return $jsonError(401, 'Token inválido o ausente.');
+    }
+);
+$errorMiddleware->setErrorHandler(HttpException::class,
+    function ($request, HttpException $exception) use ($jsonError) {
+        $mensajes = [
+            404 => 'Recurso no encontrado.',
+            405 => 'Método no permitido para este recurso.',
+        ];
+        $status = $exception->getCode();
+        return $jsonError($status, $mensajes[$status] ?? $exception->getMessage());
+    },
+    true
+);
+$errorMiddleware->setDefaultErrorHandler(
+    function ($request, \Throwable $exception) use ($jsonError) {
+        error_log($exception->getMessage());
+        return $jsonError(500, 'Ocurrió un error interno en el servicio de negocio.');
+    }
+);
+
+$app->add(function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($app): ResponseInterface {
+    $origin = $request->getHeaderLine('Origin');
+    // Web en ng serve y en el contenedor, más los esquemas que usa el WebView de Capacitor en Android
+    $allowedOrigins = array_map('trim', explode(',',
+        $_ENV['CORS_ALLOWED_ORIGINS']
+            ?? 'http://localhost:4201,http://localhost:4200,http://localhost,https://localhost,capacitor://localhost'
+    ));
+    $isAllowed = $origin !== '' && in_array($origin, $allowedOrigins, true);
+
+    if ($request->getMethod() === 'OPTIONS' && $isAllowed) {
+        $response = $app->getResponseFactory()->createResponse(204);
+    } else {
+        $response = $handler->handle($request);
+    }
+
+    if (!$isAllowed) {
+        return $response;
+    }
+
+    return $response
+        ->withHeader('Access-Control-Allow-Origin', $origin)
+        ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+        ->withHeader('Access-Control-Allow-Headers', 'Accept, Authorization, Content-Type, Origin, X-Requested-With')
+        ->withHeader('Vary', 'Origin');
+});
+
+$app->run();

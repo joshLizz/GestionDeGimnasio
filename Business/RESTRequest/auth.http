@@ -1,0 +1,56 @@
+@host = http://localhost:9091/api/auth
+@token = pegar_aqui_el_token
+@tkRef = pegar_aqui_el_token_de_refresco
+
+### Login de socio
+POST {{host}}/login
+Content-Type: application/json
+
+{
+    "username": "cmora",
+    "password": "Gimnasio2026"
+}
+
+### Login de administrador
+POST {{host}}/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "Gimnasio2026"
+}
+
+### Login con credenciales invalidas
+POST {{host}}/login
+Content-Type: application/json
+
+{
+    "username": "cmora",
+    "password": "incorrecta"
+}
+
+### Datos de la sesion actual
+GET {{host}}/me
+Authorization: Bearer {{token}}
+
+### Renovar sesion con el token de refresco
+POST {{host}}/refresh-session/6
+Content-Type: application/json
+
+{
+    "tkRef": "{{tkRef}}"
+}
+
+### Cambiar contrasena del usuario autenticado
+PATCH {{host}}/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "actual": "Gimnasio2026",
+    "nueva": "NuevaClave2027"
+}
+
+### Cerrar sesion
+DELETE {{host}}/logout
+Authorization: Bearer {{token}}
