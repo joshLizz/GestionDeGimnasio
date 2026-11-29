@@ -51,8 +51,8 @@ Content-Type: application/json
     "metodo": "Bitcoin"
 }
 
-### Renovar membresia
-POST {{host}}/renovar/1
+### Renovar membresia (solo en sus ultimos 7 dias de vigencia o si ya vencio)
+POST {{host}}/renovar/41
 Content-Type: application/json
 
 {

@@ -20,14 +20,14 @@ CREATE TABLE usuarios (
 
 CREATE TABLE administradores (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
+    usuario_id INT NOT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
 CREATE TABLE socios (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
+    usuario_id INT NOT NULL UNIQUE,
     cedula VARCHAR(20) NOT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
     fecha_nacimiento DATE NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE disciplinas (
 
 CREATE TABLE entrenadores (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL,
+    usuario_id INT NOT NULL UNIQUE,
     disciplina_id INT NOT NULL,
     nombre_completo VARCHAR(150) NOT NULL,
     certificacion VARCHAR(150),
@@ -177,6 +177,7 @@ proc: BEGIN
     DECLARE v_duracion INT;
     DECLARE v_precio DECIMAL(10,2);
     DECLARE v_activas INT;
+    DECLARE v_usuario_activo BOOLEAN;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -184,8 +185,8 @@ proc: BEGIN
         SET p_resultado = 'Error: No fue posible registrar la membresía.';
     END;
 
-    IF NOT EXISTS (SELECT 1 FROM socios WHERE id = p_socio_id) THEN
-        SET p_resultado = 'Error: El socio no existe.';
+    IF p_metodo NOT IN ('Efectivo', 'Tarjeta', 'Sinpe') THEN
+        SET p_resultado = 'Error: Método de pago no válido.';
         LEAVE proc;
     END IF;
 
@@ -198,8 +199,23 @@ proc: BEGIN
         LEAVE proc;
     END IF;
 
-    IF p_metodo NOT IN ('Efectivo', 'Tarjeta', 'Sinpe') THEN
-        SET p_resultado = 'Error: Método de pago no válido.';
+    START TRANSACTION;
+    -- Bloquear al socio hace que dos solicitudes simultáneas (doble clic) se atiendan una tras otra
+    SELECT u.activo INTO v_usuario_activo
+    FROM socios s
+    INNER JOIN usuarios u ON u.id = s.usuario_id
+    WHERE s.id = p_socio_id
+    FOR UPDATE;
+
+    IF v_usuario_activo IS NULL THEN
+        ROLLBACK;
+        SET p_resultado = 'Error: El socio no existe.';
+        LEAVE proc;
+    END IF;
+
+    IF v_usuario_activo = 0 THEN
+        ROLLBACK;
+        SET p_resultado = 'Error: El usuario del socio está desactivado.';
         LEAVE proc;
     END IF;
 
@@ -212,12 +228,12 @@ proc: BEGIN
     WHERE socio_id = p_socio_id AND estado = 'Activa';
 
     IF v_activas > 0 THEN
+        ROLLBACK;
         SET p_resultado = 'Error: El socio ya tiene una membresía activa.';
         LEAVE proc;
     END IF;
 
     -- La fecha de fin es inclusiva: un plan de 30 días que inicia hoy termina dentro de 29 días
-    START TRANSACTION;
     INSERT INTO membresias (socio_id, plan_id, fecha_inicio, fecha_fin, estado)
     VALUES (p_socio_id, p_plan_id, CURDATE(), DATE_ADD(CURDATE(), INTERVAL v_duracion - 1 DAY), 'Activa');
 
@@ -239,9 +255,11 @@ proc: BEGIN
     DECLARE v_plan_id INT;
     DECLARE v_fecha_fin DATE;
     DECLARE v_estado VARCHAR(20);
+    DECLARE v_usuario_activo BOOLEAN;
     DECLARE v_duracion INT;
     DECLARE v_precio DECIMAL(10,2);
     DECLARE v_otras INT;
+    DECLARE v_dias_anticipacion INT DEFAULT 7;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -249,22 +267,36 @@ proc: BEGIN
         SET p_resultado = 'Error: No fue posible renovar la membresía.';
     END;
 
-    SELECT socio_id, plan_id, fecha_fin, estado INTO v_socio_id, v_plan_id, v_fecha_fin, v_estado
-    FROM membresias
-    WHERE id = p_membresia_id;
+    IF p_metodo NOT IN ('Efectivo', 'Tarjeta', 'Sinpe') THEN
+        SET p_resultado = 'Error: Método de pago no válido.';
+        LEAVE proc;
+    END IF;
+
+    START TRANSACTION;
+    -- Se bloquean la membresía y su socio para que una segunda solicitud espere y vea el resultado de la primera
+    SELECT m.socio_id, m.plan_id, m.fecha_fin, m.estado, u.activo
+    INTO v_socio_id, v_plan_id, v_fecha_fin, v_estado, v_usuario_activo
+    FROM membresias m
+    INNER JOIN socios s ON s.id = m.socio_id
+    INNER JOIN usuarios u ON u.id = s.usuario_id
+    WHERE m.id = p_membresia_id
+    FOR UPDATE;
 
     IF v_socio_id IS NULL THEN
+        ROLLBACK;
         SET p_resultado = 'Error: La membresía no existe.';
         LEAVE proc;
     END IF;
 
     IF v_estado = 'Cancelada' THEN
+        ROLLBACK;
         SET p_resultado = 'Error: No se puede renovar una membresía cancelada.';
         LEAVE proc;
     END IF;
 
-    IF p_metodo NOT IN ('Efectivo', 'Tarjeta', 'Sinpe') THEN
-        SET p_resultado = 'Error: Método de pago no válido.';
+    IF v_usuario_activo = 0 THEN
+        ROLLBACK;
+        SET p_resultado = 'Error: El usuario del socio está desactivado.';
         LEAVE proc;
     END IF;
 
@@ -273,6 +305,7 @@ proc: BEGIN
     WHERE id = v_plan_id AND activo = 1;
 
     IF v_duracion IS NULL THEN
+        ROLLBACK;
         SET p_resultado = 'Error: El plan de la membresía ya no está activo.';
         LEAVE proc;
     END IF;
@@ -283,26 +316,37 @@ proc: BEGIN
       AND estado = 'Activa' AND fecha_fin >= CURDATE();
 
     IF v_otras > 0 THEN
+        ROLLBACK;
         SET p_resultado = 'Error: El socio ya tiene otra membresía activa.';
         LEAVE proc;
     END IF;
 
-    -- Si sigue vigente se extiende desde su fecha de fin; si ya venció, el nuevo período arranca hoy
-    START TRANSACTION;
     IF v_fecha_fin >= CURDATE() THEN
-        UPDATE membresias
-        SET fecha_fin = DATE_ADD(v_fecha_fin, INTERVAL v_duracion DAY), estado = 'Activa'
-        WHERE id = p_membresia_id;
-    ELSE
-        UPDATE membresias
-        SET fecha_inicio = CURDATE(),
-            fecha_fin = DATE_ADD(CURDATE(), INTERVAL v_duracion - 1 DAY),
-            estado = 'Activa'
-        WHERE id = p_membresia_id;
-    END IF;
+        -- Solo se adelanta el pago en la última semana; así un pago repetido no extiende dos períodos
+        IF DATEDIFF(v_fecha_fin, CURDATE()) > v_dias_anticipacion THEN
+            ROLLBACK;
+            SET p_resultado = 'Error: La membresía solo se puede renovar en sus últimos 7 días de vigencia.';
+            LEAVE proc;
+        END IF;
 
-    INSERT INTO pagos (membresia_id, monto, fecha_pago, metodo)
-    VALUES (p_membresia_id, v_precio, NOW(), p_metodo);
+        UPDATE membresias
+        SET fecha_fin = DATE_ADD(v_fecha_fin, INTERVAL v_duracion DAY)
+        WHERE id = p_membresia_id;
+
+        INSERT INTO pagos (membresia_id, monto, fecha_pago, metodo)
+        VALUES (p_membresia_id, v_precio, NOW(), p_metodo);
+    ELSE
+        -- Una membresía vencida no se reescribe: se abre un período nuevo para no perder el historial
+        UPDATE membresias
+        SET estado = 'Vencida'
+        WHERE id = p_membresia_id AND estado = 'Activa';
+
+        INSERT INTO membresias (socio_id, plan_id, fecha_inicio, fecha_fin, estado)
+        VALUES (v_socio_id, v_plan_id, CURDATE(), DATE_ADD(CURDATE(), INTERVAL v_duracion - 1 DAY), 'Activa');
+
+        INSERT INTO pagos (membresia_id, monto, fecha_pago, metodo)
+        VALUES (LAST_INSERT_ID(), v_precio, NOW(), p_metodo);
+    END IF;
     COMMIT;
 
     SET p_resultado = 'Membresía renovada exitosamente.';
@@ -319,6 +363,8 @@ proc: BEGIN
     DECLARE v_dia TINYINT;
     DECLARE v_cupo INT;
     DECLARE v_activa BOOLEAN;
+    DECLARE v_hora_inicio TIME;
+    DECLARE v_usuario_activo BOOLEAN;
     DECLARE v_vigente INT;
     DECLARE v_ocupados INT;
     DECLARE v_reserva_id INT;
@@ -331,12 +377,22 @@ proc: BEGIN
         SET p_resultado = 'Error: No fue posible registrar la reserva.';
     END;
 
-    IF NOT EXISTS (SELECT 1 FROM socios WHERE id = p_socio_id) THEN
+    SELECT u.activo INTO v_usuario_activo
+    FROM socios s
+    INNER JOIN usuarios u ON u.id = s.usuario_id
+    WHERE s.id = p_socio_id;
+
+    IF v_usuario_activo IS NULL THEN
         SET p_resultado = 'Error: El socio no existe.';
         LEAVE proc;
     END IF;
 
-    SELECT dia_semana, cupo_maximo, activa INTO v_dia, v_cupo, v_activa
+    IF v_usuario_activo = 0 THEN
+        SET p_resultado = 'Error: El usuario del socio está desactivado.';
+        LEAVE proc;
+    END IF;
+
+    SELECT dia_semana, cupo_maximo, activa, hora_inicio INTO v_dia, v_cupo, v_activa, v_hora_inicio
     FROM clases
     WHERE id = p_clase_id;
 
@@ -357,6 +413,11 @@ proc: BEGIN
 
     IF WEEKDAY(p_fecha_clase) + 1 <> v_dia THEN
         SET p_resultado = 'Error: La fecha no coincide con el día de la clase.';
+        LEAVE proc;
+    END IF;
+
+    IF p_fecha_clase = CURDATE() AND v_hora_inicio <= CURTIME() THEN
+        SET p_resultado = 'Error: La clase de hoy ya inició, no se puede reservar.';
         LEAVE proc;
     END IF;
 
@@ -411,8 +472,11 @@ CREATE PROCEDURE sp_registrar_asistencia(
     OUT p_resultado VARCHAR(150)
 )
 proc: BEGIN
+    DECLARE v_usuario_activo BOOLEAN;
     DECLARE v_vigente INT;
     DECLARE v_entradas INT;
+    DECLARE v_marcadas INT;
+    DECLARE v_bloqueo INT;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -420,8 +484,18 @@ proc: BEGIN
         SET p_resultado = 'Error: No fue posible registrar la asistencia.';
     END;
 
-    IF NOT EXISTS (SELECT 1 FROM socios WHERE id = p_socio_id) THEN
+    SELECT u.activo INTO v_usuario_activo
+    FROM socios s
+    INNER JOIN usuarios u ON u.id = s.usuario_id
+    WHERE s.id = p_socio_id;
+
+    IF v_usuario_activo IS NULL THEN
         SET p_resultado = 'Error: El socio no existe.';
+        LEAVE proc;
+    END IF;
+
+    IF v_usuario_activo = 0 THEN
+        SET p_resultado = 'Error: El usuario del socio está desactivado.';
         LEAVE proc;
     END IF;
 
@@ -435,24 +509,38 @@ proc: BEGIN
         LEAVE proc;
     END IF;
 
+    START TRANSACTION;
+    SELECT id INTO v_bloqueo FROM socios WHERE id = p_socio_id FOR UPDATE;
+
     SELECT COUNT(*) INTO v_entradas
     FROM asistencias
     WHERE socio_id = p_socio_id AND DATE(fecha_hora_entrada) = CURDATE();
 
-    IF v_entradas > 0 THEN
+    IF v_entradas = 0 THEN
+        INSERT INTO asistencias (socio_id, fecha_hora_entrada) VALUES (p_socio_id, NOW());
+    END IF;
+
+    -- Solo cuenta como asistida la clase que empieza dentro de la próxima hora o que está en curso;
+    -- si el socio vuelve más tarde para otra clase, marca de nuevo y se registra esa reserva
+    UPDATE reservas r
+    INNER JOIN clases c ON c.id = r.clase_id
+    SET r.estado = 'Asistió'
+    WHERE r.socio_id = p_socio_id AND r.fecha_clase = CURDATE() AND r.estado = 'Reservada'
+      AND CURTIME() BETWEEN SUBTIME(c.hora_inicio, '01:00:00') AND c.hora_fin;
+    SET v_marcadas = ROW_COUNT();
+
+    IF v_entradas > 0 AND v_marcadas = 0 THEN
+        ROLLBACK;
         SET p_resultado = 'Error: El socio ya registró su entrada hoy.';
         LEAVE proc;
     END IF;
-
-    START TRANSACTION;
-    INSERT INTO asistencias (socio_id, fecha_hora_entrada) VALUES (p_socio_id, NOW());
-
-    UPDATE reservas
-    SET estado = 'Asistió'
-    WHERE socio_id = p_socio_id AND fecha_clase = CURDATE() AND estado = 'Reservada';
     COMMIT;
 
-    SET p_resultado = 'Asistencia registrada exitosamente.';
+    IF v_entradas > 0 THEN
+        SET p_resultado = 'Asistencia a la clase registrada exitosamente.';
+    ELSE
+        SET p_resultado = 'Asistencia registrada exitosamente.';
+    END IF;
 END //
 
 -- Procedimiento Almacenado: Asignar rutina nueva y finalizar la anterior

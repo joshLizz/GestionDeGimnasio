@@ -21,6 +21,7 @@ class EntrenadorModel extends Model {
     protected $casts = [
         'id' => 'integer',
         'usuario_id' => 'integer',
-        'disciplina_id' => 'integer'
+        'disciplina_id' => 'integer',
+        'activo' => 'boolean'
     ];
 }

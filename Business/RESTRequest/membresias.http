@@ -39,8 +39,9 @@ Content-Type: application/json
     "metodo": "Cheque"
 }
 
-### Renovar membresia
-POST {{host}}/renovar/3
+### Renovar membresia (solo en sus ultimos 7 dias de vigencia o si ya vencio)
+# La 41 vence pronto; si estaba vencida se crea una membresia nueva
+POST {{host}}/renovar/41
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

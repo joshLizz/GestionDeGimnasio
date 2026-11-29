@@ -169,7 +169,13 @@ class Membresia {
             return $this->json($response, ['error' => $message], $this->estadoError($message));
         }
 
-        $membresia = $this->consultaBase()->where('membresias.id', $membresiaId)->first();
+        // Si la membresía estaba vencida el procedimiento abre una nueva, por eso se devuelve la activa del socio
+        $socioId = MembresiaModel::query()->where('id', $membresiaId)->value('socio_id');
+        $membresia = $this->consultaBase()
+            ->where('membresias.socio_id', $socioId)
+            ->where('membresias.estado', 'Activa')
+            ->orderByDesc('membresias.id')
+            ->first();
         return $this->json($response, ['message' => $message, 'data' => $membresia], 200);
     }
 

@@ -2,6 +2,7 @@
 
 use Slim\Factory\AppFactory;
 use DI\Container;
+use GuzzleHttp\Exception\TransferException;
 use JimTools\JwtAuth\Decoder\FirebaseDecoder;
 use JimTools\JwtAuth\Exceptions\AuthorizationException;
 use JimTools\JwtAuth\Middleware\JwtAuthentication;
@@ -57,6 +58,12 @@ $errorMiddleware->setErrorHandler(HttpException::class,
         ];
         $status = $exception->getCode();
         return $jsonError($status, $mensajes[$status] ?? $exception->getMessage());
+    },
+    true
+);
+$errorMiddleware->setErrorHandler(TransferException::class,
+    function ($request, TransferException $exception) use ($jsonError) {
+        return $jsonError(502, 'El servicio de datos no está disponible.');
     },
     true
 );

@@ -7,11 +7,13 @@ namespace App\controllers;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
+use App\Models\ClaseModel;
 use App\Models\ReservaModel;
 use Illuminate\Database\QueryException;
 
 class Reserva {
     private const ESTADOS = ['Reservada', 'Asistió', 'Cancelada'];
+    private const HORAS_CANCELACION = 1;
 
     public function __construct(private ContainerInterface $container) {}
 
@@ -153,8 +155,20 @@ class Reserva {
         if ($reserva->estado !== 'Reservada') {
             return $this->json($response, ['error' => 'Solo se pueden cancelar reservas pendientes.'], 409);
         }
-        if ($reserva->fecha_clase < date('Y-m-d')) {
+        $hoy = date('Y-m-d');
+        if ($reserva->fecha_clase < $hoy) {
             return $this->json($response, ['error' => 'No se puede cancelar una reserva de una fecha pasada.'], 409);
+        }
+
+        // El cupo liberado debe poder aprovecharlo otro socio, por eso no se cancela a última hora
+        if ($reserva->fecha_clase === $hoy) {
+            $horaInicio = (string) ClaseModel::query()->where('id', $reserva->clase_id)->value('hora_inicio');
+            $limite = (new \DateTimeImmutable($hoy . ' ' . $horaInicio))->modify('-' . self::HORAS_CANCELACION . ' hour');
+            if (new \DateTimeImmutable() > $limite) {
+                return $this->json($response, [
+                    'error' => 'Solo se puede cancelar hasta ' . self::HORAS_CANCELACION . ' hora antes del inicio de la clase.'
+                ], 409);
+            }
         }
 
         $reserva->estado = 'Cancelada';

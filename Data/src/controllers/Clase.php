@@ -133,6 +133,10 @@ class Clase {
         }
 
         $clase->fill($valores);
+        $bloqueo = $this->afectaReservasPendientes($clase);
+        if ($bloqueo !== null) {
+            return $this->json($response, ['error' => $bloqueo], 409);
+        }
         if ($clase->activa) {
             $conflicto = $this->conflictoHorario($clase->only(['dia_semana', 'hora_inicio', 'hora_fin', 'sala', 'entrenador_id']), (int) $clase->id);
             if ($conflicto !== null) {
@@ -180,6 +184,40 @@ class Clase {
             ])
             ->join('disciplinas', 'clases.disciplina_id', '=', 'disciplinas.id')
             ->join('entrenadores', 'clases.entrenador_id', '=', 'entrenadores.id');
+    }
+
+    // Mover o desactivar una clase dejaría reservas en un horario que ya no existe; primero hay que cancelarlas
+    private function afectaReservasPendientes(ClaseModel $clase): ?string {
+        $cambiaHorario = $clase->isDirty(['dia_semana', 'hora_inicio', 'hora_fin']);
+        $seDesactiva = $clase->isDirty('activa') && !$clase->activa;
+        $bajaCupo = $clase->isDirty('cupo_maximo') && $clase->cupo_maximo < (int) $clase->getOriginal('cupo_maximo');
+        if (!$cambiaHorario && !$seDesactiva && !$bajaCupo) {
+            return null;
+        }
+
+        $eloquent = $this->container->get('eloquent');
+        $pendientes = $eloquent->table('reservas')
+            ->where('clase_id', $clase->id)
+            ->where('estado', 'Reservada')
+            ->where('fecha_clase', '>=', date('Y-m-d'));
+
+        if ($cambiaHorario || $seDesactiva) {
+            $total = (clone $pendientes)->count();
+            if ($total > 0) {
+                return "La clase tiene $total reservas pendientes. Cancélelas antes de cambiar el horario o desactivarla.";
+            }
+            return null;
+        }
+
+        $mayorOcupacion = (int) (clone $pendientes)
+            ->selectRaw('COUNT(*) AS total')
+            ->groupBy('fecha_clase')
+            ->orderByDesc('total')
+            ->value('total');
+        if ($mayorOcupacion > $clase->cupo_maximo) {
+            return "No se puede bajar el cupo a {$clase->cupo_maximo}: hay una fecha con $mayorOcupacion reservas pendientes.";
+        }
+        return null;
     }
 
     // Una clase choca si es el mismo día, los horarios se traslapan y comparte sala o entrenador

@@ -22,7 +22,8 @@ class SocioModel extends Model {
 
     protected $casts = [
         'id' => 'integer',
-        'usuario_id' => 'integer'
+        'usuario_id' => 'integer',
+        'activo' => 'boolean'
     ];
 
     public function usuario() {

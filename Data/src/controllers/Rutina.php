@@ -122,6 +122,12 @@ class Rutina {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
+        $anteriores = array_map('intval', RutinaModel::query()
+            ->where('socio_id', $valores['socio_id'])
+            ->where('estado', 'Activa')
+            ->pluck('id')
+            ->all());
+
         try {
             $eloquent->connection()->statement('CALL sp_asignar_rutina(?, ?, ?, ?, ?, ?, @resultado)', [
                 $valores['socio_id'],
@@ -147,7 +153,18 @@ class Rutina {
             ->orderByDesc('id')
             ->value('id');
 
-        $this->guardarEjercicios($rutinaId, $ejercicios);
+        // El procedimiento ya confirmó la rutina y finalizó la anterior; si los ejercicios fallan se revierten ambos cambios
+        try {
+            $eloquent->connection()->transaction(function () use ($rutinaId, $ejercicios): void {
+                $this->guardarEjercicios($rutinaId, $ejercicios);
+            });
+        } catch (QueryException $exception) {
+            RutinaModel::query()->where('id', $rutinaId)->delete();
+            if ($anteriores !== []) {
+                RutinaModel::query()->whereIn('id', $anteriores)->update(['estado' => 'Activa']);
+            }
+            return $this->json($response, ['error' => 'No fue posible guardar los ejercicios de la rutina.'], 422);
+        }
 
         return $this->json($response, ['message' => $message, 'data' => $this->detalle($rutinaId)], 201);
     }
