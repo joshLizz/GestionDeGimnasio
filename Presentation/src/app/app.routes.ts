@@ -76,6 +76,13 @@ export const routes: Routes = [
         loadComponent: () => import('./components/admin/clases/clases').then((m) => m.Clases),
       },
       {
+        path: 'rutinas',
+        title: 'Rutinas · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Rutinas', icono: 'fitness_center' } },
+        loadComponent: () =>
+          import('./components/entrenador/rutinas/rutinas').then((m) => m.Rutinas),
+      },
+      {
         path: 'reservas',
         title: 'Reservas · Gestión de Gimnasio',
         data: { menu: { etiqueta: 'Reservas', icono: 'event_available' } },
@@ -100,7 +107,37 @@ export const routes: Routes = [
     path: 'entrenador',
     canActivate: [authGuard],
     data: { roles: [Roles.Entrenador] },
-    children: [],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'clases' },
+      {
+        path: 'clases',
+        title: 'Mis clases · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Mis clases', icono: 'calendar_month' } },
+        loadComponent: () =>
+          import('./components/entrenador/mis-clases/mis-clases').then((m) => m.MisClases),
+      },
+      {
+        path: 'rutinas',
+        title: 'Mis rutinas · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Rutinas', icono: 'fitness_center' } },
+        loadComponent: () =>
+          import('./components/entrenador/rutinas/rutinas').then((m) => m.Rutinas),
+      },
+      {
+        path: 'socios',
+        title: 'Socios · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Socios', icono: 'groups' } },
+        loadComponent: () =>
+          import('./components/entrenador/buscar-socios/buscar-socios').then((m) => m.BuscarSocios),
+      },
+      {
+        path: 'perfil',
+        title: 'Mi perfil · Gestión de Gimnasio',
+        data: { menu: { etiqueta: 'Mi perfil', icono: 'badge' } },
+        loadComponent: () =>
+          import('./components/entrenador/mi-perfil/mi-perfil').then((m) => m.MiPerfil),
+      },
+    ],
   },
   {
     path: 'socio',
