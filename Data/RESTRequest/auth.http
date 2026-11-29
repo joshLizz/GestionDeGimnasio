@@ -1,0 +1,70 @@
+@host = http://localhost:8081/api/auth
+
+### Login correcto (admin)
+POST {{host}}/credentials
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "Gimnasio2026"
+}
+
+### Login correcto (socio)
+POST {{host}}/credentials
+Content-Type: application/json
+
+{
+    "username": "cmora",
+    "password": "Gimnasio2026"
+}
+
+### Login con contraseña incorrecta
+POST {{host}}/credentials
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "incorrecta"
+}
+
+### Guardar token de refresco
+PUT {{host}}/tkref/1
+Content-Type: application/json
+
+{
+    "tkRef": "token-de-prueba"
+}
+
+### Verificar token de refresco
+POST {{host}}/verify_token/1
+Content-Type: application/json
+
+{
+    "tkRef": "token-de-prueba"
+}
+
+### Verificar token de refresco incorrecto
+POST {{host}}/verify_token/1
+Content-Type: application/json
+
+{
+    "tkRef": "otro-token"
+}
+
+### Cambiar contraseña con la actual incorrecta
+PATCH {{host}}/password/6
+Content-Type: application/json
+
+{
+    "actual": "incorrecta",
+    "nueva": "NuevaClave2026"
+}
+
+### Cambiar contraseña
+PATCH {{host}}/password/6
+Content-Type: application/json
+
+{
+    "actual": "Gimnasio2026",
+    "nueva": "NuevaClave2026"
+}

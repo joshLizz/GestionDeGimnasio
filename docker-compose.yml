@@ -19,6 +19,20 @@ services:
       timeout: 5s
       retries: 20
 
+  webdatos:
+    container_name: gym_datos
+    volumes:
+      - ./Data/public:/var/www/html/public
+      - ./Data/src:/var/www/html/src
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - 8081:80
+
 secrets:
   db_password:
     file: ./db_password.txt
