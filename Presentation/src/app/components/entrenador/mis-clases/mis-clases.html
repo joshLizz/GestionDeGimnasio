@@ -1,0 +1,47 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Mis clases</h1>
+  <p class="subtitulo">{{ total() }} clases por semana. Consulte los inscritos de cada fecha.</p>
+</header>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando clases" />
+}
+
+<div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+  @for (dia of semana(); track dia.valor) {
+    <section
+      class="rounded-xl border border-[var(--mat-sys-outline-variant)] p-3"
+      [attr.aria-labelledby]="'dia-' + dia.valor"
+    >
+      <h2 [id]="'dia-' + dia.valor" class="m-0 mb-2 flex items-center gap-2 text-base font-medium">
+        {{ dia.nombre }}
+        @if (dia.valor === hoy) {
+          <span class="estado estado-ok">Hoy</span>
+        }
+      </h2>
+      @for (clase of dia.clases; track clase.id) {
+        <article
+          class="mb-2 flex items-center justify-between gap-2 rounded-lg bg-[var(--mat-sys-surface-container)] p-3"
+        >
+          <div>
+            <p class="m-0 font-medium">
+              {{ horaCorta(clase.hora_inicio) }} – {{ horaCorta(clase.hora_fin) }} ·
+              {{ clase.nombre_disciplina }}
+            </p>
+            <p class="subtitulo">{{ clase.sala ?? 'Sin sala' }} · {{ clase.cupo_maximo }} cupos</p>
+          </div>
+          <button matButton="tonal" type="button" (click)="verInscritos(clase)">
+            <mat-icon>groups</mat-icon>
+            Inscritos
+          </button>
+        </article>
+      }
+    </section>
+  } @empty {
+    @if (!recurso.isLoading()) {
+      <p class="subtitulo">
+        {{ recurso.error() ? 'No se pudieron cargar las clases.' : 'No tiene clases asignadas.' }}
+      </p>
+    }
+  }
+</div>
