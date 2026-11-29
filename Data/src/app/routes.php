@@ -75,6 +75,24 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->patch('/cancel/{id}', Reserva::class . ':cancel');
     });
 
+    $api->group('/asistencias', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Asistencia::class . ':filter');
+        $endpoint->get('/socio/{id}', Asistencia::class . ':readSocio');
+        $endpoint->get('[/{id}]', Asistencia::class . ':read');
+        $endpoint->post('/checkin', Asistencia::class . ':checkin');
+    });
+
+    $api->group('/rutinas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Rutina::class . ':filter');
+        $endpoint->get('/socio/{id}/activa', Rutina::class . ':readActiva');
+        $endpoint->get('/socio/{id}', Rutina::class . ':readSocio');
+        $endpoint->get('[/{id}]', Rutina::class . ':read');
+        $endpoint->post('', Rutina::class . ':create');
+        $endpoint->put('/{id}', Rutina::class . ':update');
+        $endpoint->patch('/finalizar/{id}', Rutina::class . ':finalizar');
+        $endpoint->delete('/{id}', Rutina::class . ':delete');
+    });
+
     $api->get('/disciplinas[/{id}]', Catalogo::class . ':readDisciplinas');
     $api->get('/ejercicios[/{id}]', Catalogo::class . ':readEjercicios');
 });

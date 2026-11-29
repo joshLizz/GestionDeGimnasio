@@ -1,0 +1,48 @@
+@host = http://localhost:8081/api/asistencias
+
+### Listar asistencias
+GET {{host}}
+
+### Buscar asistencia por id
+GET {{host}}/1
+
+### Entradas de un dia
+GET {{host}}/filter/0/50?fecha=2026-11-27
+
+### Entradas por rango y socio
+GET {{host}}/filter/0/50?desde=2026-11-01&hasta=2026-11-30&socio=mora
+
+### Historial de asistencia de un socio
+GET {{host}}/socio/1
+
+### Check-in por cedula (recepcion)
+POST {{host}}/checkin
+Content-Type: application/json
+
+{
+    "cedula": "1-1234-0567"
+}
+
+### Check-in por socio_id (app movil)
+POST {{host}}/checkin
+Content-Type: application/json
+
+{
+    "socio_id": 2
+}
+
+### Check-in de socio sin membresia vigente
+POST {{host}}/checkin
+Content-Type: application/json
+
+{
+    "socio_id": 5
+}
+
+### Check-in con cedula inexistente
+POST {{host}}/checkin
+Content-Type: application/json
+
+{
+    "cedula": "0-0000-0000"
+}

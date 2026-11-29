@@ -1,0 +1,66 @@
+@host = http://localhost:8081/api/rutinas
+
+### Listar rutinas
+GET {{host}}
+
+### Detalle de una rutina con sus ejercicios
+GET {{host}}/1
+
+### Filtro por estado y entrenador
+GET {{host}}/filter/0/10?estado=Activa&entrenador_id=4
+
+### Historial de rutinas de un socio
+GET {{host}}/socio/1
+
+### Rutina activa de un socio
+GET {{host}}/socio/1/activa
+
+### Asignar rutina nueva (finaliza la activa anterior)
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 2,
+    "entrenador_id": 4,
+    "nombre": "Fuerza base",
+    "objetivo": "Fuerza",
+    "fecha_inicio": "2026-11-30",
+    "fecha_fin": "2027-01-31",
+    "ejercicios": [
+        { "ejercicio_id": 9, "dia_semana": 1, "series": 4, "repeticiones": 8, "peso_kg": 60 },
+        { "ejercicio_id": 1, "dia_semana": 1, "series": 4, "repeticiones": 8, "peso_kg": 50 },
+        { "ejercicio_id": 5, "dia_semana": 3, "series": 3, "repeticiones": 10 },
+        { "ejercicio_id": 23, "dia_semana": 3, "series": 3, "repeticiones": 45, "notas": "Segundos de plancha" }
+    ]
+}
+
+### Asignar rutina con ejercicios invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 2,
+    "entrenador_id": 4,
+    "nombre": "",
+    "ejercicios": [
+        { "ejercicio_id": 999, "dia_semana": 9, "series": 0, "repeticiones": 0 }
+    ]
+}
+
+### Editar rutina y reemplazar sus ejercicios
+PUT {{host}}/8
+Content-Type: application/json
+
+{
+    "objetivo": "Fuerza e hipertrofia",
+    "ejercicios": [
+        { "ejercicio_id": 9, "dia_semana": 1, "series": 5, "repeticiones": 5, "peso_kg": 70 },
+        { "ejercicio_id": 6, "dia_semana": 3, "series": 4, "repeticiones": 10, "peso_kg": 40 }
+    ]
+}
+
+### Finalizar rutina
+PATCH {{host}}/finalizar/8
+
+### Eliminar rutina
+DELETE {{host}}/8
