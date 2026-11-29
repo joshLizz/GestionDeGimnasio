@@ -1,0 +1,63 @@
+@host = http://localhost:8081/api/membresias
+
+### Listar membresias
+GET {{host}}
+
+### Buscar membresia por id
+GET {{host}}/1
+
+### Membresia inexistente
+GET {{host}}/999
+
+### Filtro por estado
+GET {{host}}/filter/0/10?estado=Activa
+
+### Filtro por socio (nombre o cedula) y plan
+GET {{host}}/filter/0/10?socio=mora&plan_id=1
+
+### Membresias que vencen en los proximos 7 dias
+GET {{host}}/filter/0/10?vence_en=7
+
+### Historial de membresias de un socio
+GET {{host}}/socio/1
+
+### Crear membresia (registra el pago)
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 5,
+    "plan_id": 1,
+    "metodo": "Sinpe"
+}
+
+### Crear membresia a socio que ya tiene una activa
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 1,
+    "plan_id": 1,
+    "metodo": "Efectivo"
+}
+
+### Crear membresia con datos invalidos
+POST {{host}}
+Content-Type: application/json
+
+{
+    "socio_id": 0,
+    "plan_id": "x",
+    "metodo": "Bitcoin"
+}
+
+### Renovar membresia
+POST {{host}}/renovar/1
+Content-Type: application/json
+
+{
+    "metodo": "Tarjeta"
+}
+
+### Cancelar membresia
+PATCH {{host}}/cancel/1

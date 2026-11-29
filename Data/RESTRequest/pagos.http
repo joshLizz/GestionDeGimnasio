@@ -1,0 +1,19 @@
+@host = http://localhost:8081/api/pagos
+
+### Listar pagos
+GET {{host}}
+
+### Buscar pago por id
+GET {{host}}/1
+
+### Pagos de una membresia
+GET {{host}}/membresia/1
+
+### Pagos de octubre con su monto total
+GET {{host}}/filter/0/50?desde=2026-10-01&hasta=2026-10-31
+
+### Pagos por metodo y socio
+GET {{host}}/filter/0/20?metodo=Sinpe&socio=mora
+
+### Fecha invalida
+GET {{host}}/filter/0/20?desde=2026-13-01

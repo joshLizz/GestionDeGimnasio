@@ -43,6 +43,21 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Plan::class . ':delete');
     });
 
+    $api->group('/membresias', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Membresia::class . ':filter');
+        $endpoint->get('/socio/{id}', Membresia::class . ':readSocio');
+        $endpoint->get('[/{id}]', Membresia::class . ':read');
+        $endpoint->post('', Membresia::class . ':create');
+        $endpoint->post('/renovar/{id}', Membresia::class . ':renovar');
+        $endpoint->patch('/cancel/{id}', Membresia::class . ':cancel');
+    });
+
+    $api->group('/pagos', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Pago::class . ':filter');
+        $endpoint->get('/membresia/{id}', Pago::class . ':readMembresia');
+        $endpoint->get('[/{id}]', Pago::class . ':read');
+    });
+
     $api->get('/disciplinas[/{id}]', Catalogo::class . ':readDisciplinas');
     $api->get('/ejercicios[/{id}]', Catalogo::class . ':readEjercicios');
 });
