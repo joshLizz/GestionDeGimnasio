@@ -1,0 +1,129 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">{{ esAdmin ? 'Rutinas' : 'Mis rutinas' }}</h1>
+    <p class="subtitulo">{{ lista.total() }} rutinas encontradas</p>
+  </div>
+  <button matButton="filled" type="button" (click)="nueva()">
+    <mat-icon>add</mat-icon>
+    Asignar rutina
+  </button>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Socio (nombre o cédula)</mat-label>
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <input matInput [formField]="filtro.socio" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Estado</mat-label>
+    <mat-select [formField]="filtro.estado">
+      <mat-option value="">Todas</mat-option>
+      <mat-option value="Activa">Activas</mat-option>
+      <mat-option value="Finalizada">Finalizadas</mat-option>
+    </mat-select>
+  </mat-form-field>
+  @if (esAdmin) {
+    <mat-form-field appearance="outline">
+      <mat-label>Entrenador</mat-label>
+      <mat-select [formField]="filtro.entrenador_id">
+        <mat-option value="">Todos</mat-option>
+        @for (entrenador of entrenadores(); track entrenador.id) {
+          <mat-option [value]="entrenador.id">{{ entrenador.nombre_completo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+</section>
+
+<app-tabla-paginada [datos]="lista" etiqueta="Paginación de rutinas">
+  <table mat-table [dataSource]="lista.filas()" class="tabla">
+    <ng-container matColumnDef="socio">
+      <th mat-header-cell *matHeaderCellDef>Socio</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.nombre_socio }}
+        <span class="subtitulo block">{{ r.cedula }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Rutina</th>
+      <td mat-cell *matCellDef="let r">
+        <button type="button" class="enlace bg-transparent p-0 text-left" (click)="ver(r)">
+          {{ r.nombre }}
+        </button>
+        @if (r.objetivo) {
+          <span class="subtitulo block">{{ r.objetivo }}</span>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="entrenador">
+      <th mat-header-cell *matHeaderCellDef>Entrenador</th>
+      <td mat-cell *matCellDef="let r">{{ r.nombre_entrenador }}</td>
+    </ng-container>
+    <ng-container matColumnDef="vigencia">
+      <th mat-header-cell *matHeaderCellDef>Vigencia</th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.fecha_inicio | date: 'd MMM y'
+        }}{{ r.fecha_fin ? ' – ' + (r.fecha_fin | date: 'd MMM y') : '' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="ejercicios">
+      <th mat-header-cell *matHeaderCellDef>Ejercicios</th>
+      <td mat-cell *matCellDef="let r">{{ r.total_ejercicios }}</td>
+    </ng-container>
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let r">
+        <span
+          class="estado"
+          [class.estado-ok]="r.estado === 'Activa'"
+          [class.estado-neutro]="r.estado !== 'Activa'"
+        >
+          {{ r.estado }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="acciones">
+        <span class="sr-only">Acciones</span>
+      </th>
+      <td mat-cell *matCellDef="let r" class="acciones">
+        <button
+          matIconButton
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Acciones de la rutina ' + r.nombre + ' de ' + r.nombre_socio"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="ver(r)">
+            <mat-icon>visibility</mat-icon>
+            <span>Ver</span>
+          </button>
+          <button mat-menu-item type="button" (click)="imprimir(r)">
+            <mat-icon>picture_as_pdf</mat-icon>
+            <span>Imprimir</span>
+          </button>
+          @if (r.estado === 'Activa') {
+            <button mat-menu-item type="button" (click)="editar(r)">
+              <mat-icon>edit</mat-icon>
+              <span>Editar</span>
+            </button>
+            <button mat-menu-item type="button" (click)="finalizar(r)">
+              <mat-icon>flag</mat-icon>
+              <span>Finalizar</span>
+            </button>
+          }
+          <button mat-menu-item type="button" (click)="eliminar(r)">
+            <mat-icon>delete</mat-icon>
+            <span>Eliminar</span>
+          </button>
+        </mat-menu>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</app-tabla-paginada>
