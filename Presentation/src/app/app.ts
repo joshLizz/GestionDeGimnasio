@@ -1,7 +1,8 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -36,6 +37,7 @@ import { AuthService } from './shared/services/auth.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  private readonly dialogo = inject(MatDialog);
 
   // Menos de 960 px: el menú lateral se superpone (over) y se cierra al elegir una opción.
   protected readonly esMovil = toSignal(
@@ -57,7 +59,24 @@ export class App {
 
   protected readonly anio = new Date().getFullYear();
 
+  constructor() {
+    // Si la sesión termina con un formulario abierto (vencida, otro dispositivo, contraseña cambiada),
+    // el diálogo no debe quedar encima del login.
+    effect(() => {
+      if (!this.auth.autenticado()) {
+        this.dialogo.closeAll();
+      }
+    });
+  }
+
   protected cerrarSesion(): void {
     this.auth.cerrarSesion();
+  }
+
+  // El componente del diálogo se descarga solo cuando se usa.
+  protected async cambiarPassword(): Promise<void> {
+    const { CambiarPassword } =
+      await import('./components/shared/cambiar-password/cambiar-password');
+    this.dialogo.open(CambiarPassword, { width: 'min(460px, 95vw)' });
   }
 }

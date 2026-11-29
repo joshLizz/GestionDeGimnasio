@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { esErrorDeConexion } from '../../shared/helpers/interceptors/error.interceptor';
 import { Credenciales } from '../../shared/models/auth.model';
 import { AuthService } from '../../shared/services/auth.service';
 
@@ -19,9 +20,6 @@ function mensajeDeLogin(error: unknown): string {
     }
     if (error.status === 422) {
       return 'Ingrese el usuario y la contraseña.';
-    }
-    if (error.status === 0 || error.status >= 502) {
-      return 'El servicio no responde. Intente de nuevo en unos minutos.';
     }
   }
   return 'No se pudo iniciar sesión. Intente de nuevo.';
@@ -90,6 +88,10 @@ export class Login {
     try {
       await firstValueFrom(this.auth.login(this.credenciales()));
     } catch (error) {
+      // Sin conexión o servidor caído: lo avisa el snackbar y se puede reintentar sin editar los campos.
+      if (error instanceof HttpErrorResponse && esErrorDeConexion(error.status)) {
+        return undefined;
+      }
       return { kind: 'servidor', message: mensajeDeLogin(error) };
     }
     void this.router.navigateByUrl(this.destino());

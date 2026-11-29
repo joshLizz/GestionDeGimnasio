@@ -39,4 +39,14 @@ export const routes: Routes = [
     data: { roles: [Roles.Admin, Roles.Entrenador] },
     children: [],
   },
+  {
+    path: '403',
+    title: 'Sin permiso · Gestión de Gimnasio',
+    loadComponent: () => import('./components/error403/error403').then((m) => m.Error403),
+  },
+  {
+    path: '**',
+    title: 'Página no encontrada · Gestión de Gimnasio',
+    loadComponent: () => import('./components/error404/error404').then((m) => m.Error404),
+  },
 ];

@@ -1,0 +1,34 @@
+<div class="marco" [attr.aria-busy]="datos().cargando()">
+  <div class="carga">
+    @if (datos().cargando()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando datos" />
+    }
+  </div>
+
+  <div class="desplazable">
+    <ng-content />
+  </div>
+
+  @if (datos().conError()) {
+    <div class="estado" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <span>No se pudieron cargar los datos.</span>
+      <button matButton type="button" (click)="datos().recargar()">Reintentar</button>
+    </div>
+  } @else if (!datos().cargando() && datos().total() === 0) {
+    <div class="estado">
+      <mat-icon aria-hidden="true">inbox</mat-icon>
+      <span>{{ textoVacio() }}</span>
+    </div>
+  }
+
+  <mat-paginator
+    [length]="datos().total()"
+    [pageSize]="datos().pagina().limit"
+    [pageIndex]="datos().pagina().offset / datos().pagina().limit"
+    [pageSizeOptions]="tamanos"
+    (page)="datos().cambiarPagina($event)"
+    showFirstLastButtons
+    [attr.aria-label]="etiqueta()"
+  />
+</div>

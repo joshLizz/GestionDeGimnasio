@@ -1,0 +1,27 @@
+.marco {
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface);
+}
+
+/* Reserva el alto de la barra para que la tabla no salte al cargar. */
+.carga {
+  height: 4px;
+}
+
+/* En pantallas angostas la tabla se desplaza de lado en vez de desbordar la página. */
+.desplazable {
+  overflow-x: auto;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  color: var(--mat-sys-on-surface-variant);
+  text-align: center;
+}

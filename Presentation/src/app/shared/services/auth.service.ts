@@ -46,7 +46,7 @@ export class AuthService {
     });
   }
 
-  // La pantalla de login muestra sus propios errores, por eso se pide SIN_AVISO.
+  // La pantalla de login muestra sus propios errores 401 y 422, por eso se pide SIN_AVISO.
   login(credenciales: Credenciales): Observable<UsuarioSesion> {
     this.limpiarSesion();
     const context = new HttpContext().set(SIN_AVISO, true);
@@ -107,8 +107,9 @@ export class AuthService {
   }
 
   cambiarPassword(datos: CambioPassword): Observable<RespuestaAccion> {
+    const context = new HttpContext().set(SIN_AVISO, true);
     return this.http
-      .patch<RespuestaAccion>(`${API_AUTH}/password`, datos)
+      .patch<RespuestaAccion>(`${API_AUTH}/password`, datos, { context })
       .pipe(tap(() => this.expirarSesion('password')));
   }
 

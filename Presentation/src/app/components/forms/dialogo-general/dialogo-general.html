@@ -1,0 +1,29 @@
+<h2 mat-dialog-title class="flex! items-center gap-2">
+  @if (datos.icono) {
+    <mat-icon aria-hidden="true" [style.color]="datos.peligro ? 'var(--mat-sys-error)' : null">{{
+      datos.icono
+    }}</mat-icon>
+  }
+  {{ datos.titulo }}
+</h2>
+
+<mat-dialog-content>
+  <p class="m-0 whitespace-pre-line">{{ datos.mensaje }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (datos.textoCancelar) {
+    <button matButton type="button" [mat-dialog-close]="false" cdkFocusInitial>
+      {{ datos.textoCancelar }}
+    </button>
+  }
+  <button
+    matButton="filled"
+    type="button"
+    [mat-dialog-close]="true"
+    [style.--mat-button-filled-container-color]="datos.peligro ? 'var(--mat-sys-error)' : null"
+    [style.--mat-button-filled-label-text-color]="datos.peligro ? 'var(--mat-sys-on-error)' : null"
+  >
+    {{ datos.textoAceptar ?? 'Aceptar' }}
+  </button>
+</mat-dialog-actions>

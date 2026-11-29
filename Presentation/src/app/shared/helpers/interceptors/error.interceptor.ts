@@ -3,9 +3,12 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { NotificacionService } from '../../services/notificacion.service';
 
-// Para peticiones cuyo error muestra la propia vista (login, check-in, eliminar con 409...):
+// Para peticiones cuyos errores 4xx muestra la propia vista (login, formularios, check-in...):
 // this.http.post(url, datos, { context: new HttpContext().set(SIN_AVISO, true) })
+// Los fallos de conexión (0 y 5xx) se avisan siempre: la vista no puede hacer nada con ellos.
 export const SIN_AVISO = new HttpContextToken<boolean>(() => false);
+
+export const esErrorDeConexion = (status: number) => status === 0 || status >= 500;
 
 export function mensajeDeError(error: HttpErrorResponse): string {
   const texto: string | null = typeof error.error?.error === 'string' ? error.error.error : null;
@@ -23,7 +26,7 @@ export function mensajeDeError(error: HttpErrorResponse): string {
     case 409:
       return texto ?? 'La operación no se puede realizar con los datos actuales.';
     case 422:
-      return 'Revise los datos marcados en el formulario.';
+      return texto ?? 'Revise los datos marcados en el formulario.';
     case 502:
     case 503:
     case 504:
@@ -45,8 +48,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       if (
         error instanceof HttpErrorResponse &&
-        !req.context.get(SIN_AVISO) &&
-        debeAvisar(error.status)
+        debeAvisar(error.status) &&
+        (esErrorDeConexion(error.status) || !req.context.get(SIN_AVISO))
       ) {
         if (error.status === 400) {
           console.error('Solicitud rechazada por la API', req.method, req.url, error.error);
