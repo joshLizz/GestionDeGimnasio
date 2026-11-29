@@ -1,0 +1,74 @@
+<header class="mb-4">
+  <h1 class="titulo-pagina">Registrar entrada</h1>
+  <p class="subtitulo">{{ hoy | date: 'EEEE d MMMM' }}</p>
+</header>
+
+<section
+  class="mx-auto max-w-md rounded-xl border border-[var(--mat-sys-outline-variant)] p-6 text-center"
+  aria-labelledby="estado-entrada"
+>
+  @if (entradaHoy(); as hora) {
+    <mat-icon class="h-16! w-16! text-[64px]! text-[var(--mat-sys-primary)]" aria-hidden="true"
+      >verified</mat-icon
+    >
+    <h2 id="estado-entrada" class="m-0 mt-2 text-xl font-medium" role="status">
+      Entrada registrada a las {{ hora | date: 'h:mm a' }}
+    </h2>
+    <p class="subtitulo mt-1">¡Buen entrenamiento!</p>
+  } @else if (recurso.isLoading() || membresiaRecurso.isLoading()) {
+    <mat-progress-spinner
+      mode="indeterminate"
+      diameter="40"
+      class="mx-auto"
+      aria-label="Cargando"
+    />
+  } @else if (membresia()) {
+    <h2 id="estado-entrada" class="m-0 mb-4 text-lg font-medium">Marque su entrada al llegar</h2>
+    <button
+      matButton="filled"
+      type="button"
+      class="h-14! w-full text-base!"
+      (click)="marcar()"
+      [disabled]="marcando()"
+    >
+      @if (marcando()) {
+        <mat-progress-spinner mode="indeterminate" diameter="24" aria-label="Registrando" />
+      } @else {
+        <span class="flex items-center justify-center gap-2">
+          <mat-icon>login</mat-icon>
+          Registrar mi entrada
+        </span>
+      }
+    </button>
+  } @else {
+    <mat-icon class="h-12! w-12! text-[48px]!" aria-hidden="true">block</mat-icon>
+    <h2 id="estado-entrada" class="m-0 mt-2 text-lg font-medium">Sin membresía vigente</h2>
+    <p class="subtitulo mt-1">Acérquese a recepción para activarla.</p>
+  }
+</section>
+
+@if (clasesDeHoy().length > 0) {
+  <section class="mx-auto mt-4 max-w-md" aria-labelledby="titulo-hoy">
+    <h2 id="titulo-hoy" class="m-0 mb-2 text-base font-medium">Sus clases de hoy</h2>
+    @for (r of clasesDeHoy(); track r.id) {
+      <p
+        class="m-0 flex items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-2"
+      >
+        <span
+          >{{ horaCorta(r.hora_inicio) }} · {{ r.disciplina }} · {{ r.sala ?? 'Sin sala' }}</span
+        >
+        <span
+          class="estado"
+          [class.estado-ok]="r.estado === 'Asistió'"
+          [class.estado-neutro]="r.estado !== 'Asistió'"
+        >
+          {{ r.estado }}
+        </span>
+      </p>
+    }
+  </section>
+}
+
+<p class="mt-4 text-center">
+  <a matButton routerLink="/socio/historial">Ver mis entradas anteriores</a>
+</p>
