@@ -1,0 +1,51 @@
+<header class="mb-3 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Mis reservas</h1>
+    <p class="subtitulo">Puede cancelar hasta 1 hora antes de la clase.</p>
+  </div>
+  <a matButton="filled" routerLink="/socio/horario">
+    <mat-icon>add</mat-icon>
+    Reservar
+  </a>
+</header>
+
+@if (recurso.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando reservas" />
+}
+
+<ul class="m-0 list-none p-0">
+  @for (r of proximas(); track r.id) {
+    <li
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-3"
+    >
+      <div>
+        <p class="m-0 font-medium">{{ r.disciplina }}</p>
+        <p class="subtitulo">
+          {{ r.fecha_clase | date: 'EEEE d MMM' }} · {{ horaCorta(r.hora_inicio) }} –
+          {{ horaCorta(r.hora_fin) }} · {{ r.sala ?? 'Sin sala' }} · {{ r.entrenador }}
+        </p>
+      </div>
+      @if (puedeCancelar(r)) {
+        <button
+          matButton
+          type="button"
+          (click)="cancelar(r)"
+          [attr.aria-label]="
+            'Cancelar ' + r.disciplina + ' del ' + (r.fecha_clase | date: 'EEEE d MMMM')
+          "
+        >
+          <mat-icon>event_busy</mat-icon>
+          Cancelar
+        </button>
+      } @else {
+        <span class="subtitulo">Ya no se puede cancelar</span>
+      }
+    </li>
+  } @empty {
+    <li class="subtitulo py-4">No tiene clases reservadas.</li>
+  }
+</ul>
+
+<p class="mt-4">
+  <a matButton routerLink="/socio/historial">Ver mi historial de clases</a>
+</p>
