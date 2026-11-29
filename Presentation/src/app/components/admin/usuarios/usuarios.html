@@ -1,0 +1,98 @@
+<header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="titulo-pagina">Usuarios</h1>
+    <p class="subtitulo">Acceso de administradores, entrenadores y socios.</p>
+  </div>
+  <button matButton="filled" type="button" (click)="abrir({ modo: 'crear' })">
+    <mat-icon>admin_panel_settings</mat-icon>
+    Nuevo administrador
+  </button>
+</header>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field appearance="outline">
+    <mat-label>Usuario</mat-label>
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <input matInput [formField]="filtro.username" autocapitalize="none" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Nombre</mat-label>
+    <input matInput [formField]="filtro.nombre" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Rol</mat-label>
+    <mat-select [formField]="filtro.rol_id">
+      <mat-option value="">Todos</mat-option>
+      @for (rol of roles; track rol.valor) {
+        <mat-option [value]="rol.valor">{{ rol.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Estado</mat-label>
+    <mat-select [formField]="filtro.activo">
+      <mat-option value="">Todos</mat-option>
+      <mat-option [value]="1">Activos</mat-option>
+      <mat-option [value]="0">Inactivos</mat-option>
+    </mat-select>
+  </mat-form-field>
+</section>
+
+<app-tabla-paginada [datos]="lista" etiqueta="Paginación de usuarios">
+  <table mat-table [dataSource]="lista.filas()" class="tabla">
+    <ng-container matColumnDef="usuario">
+      <th mat-header-cell *matHeaderCellDef>Usuario</th>
+      <td mat-cell *matCellDef="let u">
+        {{ u.username }}
+        @if (u.id === miId) {
+          <span class="estado estado-neutro ml-1">Usted</span>
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef>Nombre</th>
+      <td mat-cell *matCellDef="let u">{{ u.nombre_completo ?? '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="rol">
+      <th mat-header-cell *matHeaderCellDef>Rol</th>
+      <td mat-cell *matCellDef="let u">{{ u.nombre_rol }}</td>
+    </ng-container>
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let u">
+        <span class="estado" [class.estado-ok]="u.activo" [class.estado-error]="!u.activo">
+          {{ u.activo ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="acciones">
+        <span class="sr-only">Acciones</span>
+      </th>
+      <td mat-cell *matCellDef="let u" class="acciones">
+        <button
+          matIconButton
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [attr.aria-label]="'Acciones de ' + u.username"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="abrir({ modo: 'restablecer', usuario: u })">
+            <mat-icon>lock_reset</mat-icon>
+            <span>Restablecer contraseña</span>
+          </button>
+          <!-- Desactivarse a sí mismo dejaría al administrador fuera del sistema. -->
+          <button mat-menu-item type="button" (click)="cambiarEstado(u)" [disabled]="u.id === miId">
+            <mat-icon>{{ u.activo ? 'person_off' : 'person_check' }}</mat-icon>
+            <span>{{ u.activo ? 'Desactivar' : 'Activar' }}</span>
+          </button>
+        </mat-menu>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+  </table>
+</app-tabla-paginada>
