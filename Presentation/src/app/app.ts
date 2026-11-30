@@ -1,11 +1,9 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, Injector, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListItem, MatListItemIcon, MatListItemTitle, MatNavList } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -24,10 +22,6 @@ import { AuthService } from './shared/services/auth.service';
     RouterLinkActive,
     MatToolbarModule,
     MatSidenavModule,
-    MatNavList,
-    MatListItem,
-    MatListItemIcon,
-    MatListItemTitle,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,
@@ -38,7 +32,7 @@ import { AuthService } from './shared/services/auth.service';
 })
 export class App {
   protected readonly auth = inject(AuthService);
-  private readonly dialogo = inject(MatDialog);
+  private readonly injector = inject(Injector);
 
   // Menos de 960 px: el menú lateral se superpone (over) y se cierra al elegir una opción.
   protected readonly esMovil = toSignal(
@@ -63,10 +57,14 @@ export class App {
   constructor() {
     // Si la sesión termina con un formulario abierto (vencida, otro dispositivo, contraseña cambiada),
     // el diálogo no debe quedar encima del login.
+    // Solo al pasar de sesión activa a terminada, para no cargar MatDialog en el login.
+    let habiaSesion = this.auth.autenticado();
     effect(() => {
-      if (!this.auth.autenticado()) {
-        this.dialogo.closeAll();
+      const hay = this.auth.autenticado();
+      if (habiaSesion && !hay) {
+        void this.dialogos().then((dialogo) => dialogo.closeAll());
       }
+      habiaSesion = hay;
     });
   }
 
@@ -76,8 +74,16 @@ export class App {
 
   // El componente del diálogo se descarga solo cuando se usa.
   protected async cambiarPassword(): Promise<void> {
-    const { CambiarPassword } =
-      await import('./components/shared/cambiar-password/cambiar-password');
-    this.dialogo.open(CambiarPassword, { width: 'min(460px, 95vw)' });
+    const [dialogo, { CambiarPassword }] = await Promise.all([
+      this.dialogos(),
+      import('./components/shared/cambiar-password/cambiar-password'),
+    ]);
+    dialogo.open(CambiarPassword, { width: 'min(460px, 95vw)' });
+  }
+
+  // MatDialog se carga aparte para no sumarlo al arranque de la app.
+  private async dialogos() {
+    const { MatDialog } = await import('@angular/material/dialog');
+    return this.injector.get(MatDialog);
   }
 }

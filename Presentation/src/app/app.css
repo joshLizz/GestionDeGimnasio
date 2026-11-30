@@ -66,6 +66,47 @@
   border-right: 1px solid var(--mat-sys-outline-variant);
 }
 
+/* Menú lateral con enlaces simples: mat-nav-list arrastra @angular/forms al arranque de la app. */
+.menu-lateral {
+  margin: 0;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.menu-lateral a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 48px;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  text-decoration: none;
+}
+
+.menu-lateral mat-icon {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.menu-lateral a:hover {
+  background: color-mix(in srgb, var(--mat-sys-on-surface) 8%, transparent);
+}
+
+.menu-lateral a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
+
+.menu-lateral a.activa {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.menu-lateral a.activa mat-icon {
+  color: inherit;
+}
+
 .vacio {
   padding: 1rem;
   color: var(--mat-sys-on-surface-variant);

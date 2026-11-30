@@ -59,24 +59,23 @@
       [opened]="!esMovil()"
     >
       <nav aria-label="Menú principal">
-        <mat-nav-list>
+        <ul class="menu-lateral">
           @for (opcion of menu(); track opcion.ruta) {
-            <a
-              mat-list-item
-              [routerLink]="opcion.ruta"
-              routerLinkActive
-              #activa="routerLinkActive"
-              [activated]="activa.isActive"
-              [attr.aria-current]="activa.isActive ? 'page' : null"
-              (click)="esMovil() && lateral.close()"
-            >
-              <mat-icon matListItemIcon aria-hidden="true">{{ opcion.icono }}</mat-icon>
-              <span matListItemTitle>{{ opcion.etiqueta }}</span>
-            </a>
+            <li>
+              <a
+                [routerLink]="opcion.ruta"
+                routerLinkActive="activa"
+                ariaCurrentWhenActive="page"
+                (click)="esMovil() && lateral.close()"
+              >
+                <mat-icon aria-hidden="true">{{ opcion.icono }}</mat-icon>
+                <span>{{ opcion.etiqueta }}</span>
+              </a>
+            </li>
           } @empty {
-            <p class="vacio">Todavía no hay opciones para su rol.</p>
+            <li class="vacio">Todavía no hay opciones para su rol.</li>
           }
-        </mat-nav-list>
+        </ul>
       </nav>
     </mat-sidenav>
 
