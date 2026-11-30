@@ -1,5 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { aFechaHora, horaCorta, hoyISO } from '../../../shared/helpers/fechas';
@@ -8,11 +10,12 @@ import { listaDe } from '../../../shared/services/api';
 import { AsistenciaService } from '../../../shared/services/asistencia.service';
 import { AuthService } from '../../../shared/services/auth.service';
 import { MembresiaService } from '../../../shared/services/membresia.service';
+import { PagoService } from '../../../shared/services/pago.service';
 import { ReservaService } from '../../../shared/services/reserva.service';
 
 @Component({
   selector: 'app-historial',
-  imports: [DatePipe, MatTabsModule, MatProgressBarModule],
+  imports: [DatePipe, MatTabsModule, MatButtonModule, MatIconModule, MatProgressBarModule],
   templateUrl: './historial.html',
 })
 export class Historial {
@@ -34,4 +37,13 @@ export class Historial {
 
   protected readonly entradas = listaDe(inject(AsistenciaService).delSocio(this.socioId));
   protected readonly membresias = listaDe(inject(MembresiaService).delSocio(this.socioId));
+
+  // Pagos de una membresía a la vez, al abrirla.
+  protected readonly abierta = signal<number | null>(null);
+  protected readonly pagosRecurso = inject(PagoService).deMembresia(this.abierta);
+  protected readonly pagos = listaDe(this.pagosRecurso);
+
+  protected alternar(id: number): void {
+    this.abierta.update((actual) => (actual === id ? null : id));
+  }
 }

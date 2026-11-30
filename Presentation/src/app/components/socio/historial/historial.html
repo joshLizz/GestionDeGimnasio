@@ -1,7 +1,8 @@
 <header class="mb-3">
   <h1 class="titulo-pagina">Historial</h1>
   <p class="subtitulo">
-    {{ asistidas() }} clases asistidas · {{ entradas().length }} entradas al gimnasio
+    {{ asistidas() === 1 ? '1 clase asistida' : asistidas() + ' clases asistidas' }} ·
+    {{ entradas().length === 1 ? '1 entrada' : entradas().length + ' entradas' }} al gimnasio
   </p>
 </header>
 
@@ -53,21 +54,56 @@
   <mat-tab label="Membresías">
     <ul class="m-0 list-none p-0">
       @for (m of membresias(); track m.id) {
-        <li
-          class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--mat-sys-outline-variant)] py-3"
-        >
-          <div>
-            <p class="m-0">{{ m.nombre_plan }} · {{ colones(m.total_pagado) }}</p>
-            <p class="subtitulo">
-              {{ m.fecha_inicio | date: 'd MMM y' }} – {{ m.fecha_fin | date: 'd MMM y' }}
-            </p>
+        <li class="border-b border-[var(--mat-sys-outline-variant)] py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="m-0">{{ m.nombre_plan }} · {{ colones(m.total_pagado) }}</p>
+              <p class="subtitulo">
+                {{ m.fecha_inicio | date: 'd MMM y' }} – {{ m.fecha_fin | date: 'd MMM y' }}
+              </p>
+            </div>
+            <div class="flex items-center gap-1">
+              <span
+                class="estado"
+                [class.estado-ok]="m.estado === 'Activa'"
+                [class.estado-neutro]="m.estado !== 'Activa'"
+                >{{ m.estado }}</span
+              >
+              <button
+                matButton
+                type="button"
+                (click)="alternar(m.id)"
+                [attr.aria-expanded]="abierta() === m.id"
+                [attr.aria-controls]="'pagos-' + m.id"
+              >
+                Pagos
+                <mat-icon iconPositionEnd>{{
+                  abierta() === m.id ? 'expand_less' : 'expand_more'
+                }}</mat-icon>
+              </button>
+            </div>
           </div>
-          <span
-            class="estado"
-            [class.estado-ok]="m.estado === 'Activa'"
-            [class.estado-neutro]="m.estado !== 'Activa'"
-            >{{ m.estado }}</span
-          >
+          @if (abierta() === m.id) {
+            <div
+              [id]="'pagos-' + m.id"
+              class="mt-2 rounded-lg bg-[var(--mat-sys-surface-container)] p-3"
+            >
+              @if (pagosRecurso.isLoading()) {
+                <p class="subtitulo">Cargando pagos…</p>
+              } @else {
+                @for (pago of pagos(); track pago.id) {
+                  <p class="m-0 flex justify-between gap-2 py-1">
+                    <span
+                      >{{ aFechaHora(pago.fecha_pago) | date: 'd MMM y' }} · {{ pago.metodo }}</span
+                    >
+                    <span class="font-medium">{{ colones(pago.monto) }}</span>
+                  </p>
+                } @empty {
+                  <p class="subtitulo">Sin pagos registrados.</p>
+                }
+              }
+            </div>
+          }
         </li>
       } @empty {
         <li class="subtitulo py-4">Aún no tiene membresías registradas.</li>
