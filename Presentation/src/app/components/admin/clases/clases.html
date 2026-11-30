@@ -64,7 +64,8 @@
 
       @for (clase of dia.clases; track clase.id) {
         <article
-          class="mb-2 rounded-lg p-2 text-sm"
+          class="mb-2 rounded-lg border-l-4 p-2 text-sm"
+          [style.border-left-color]="colorDisciplina(clase.disciplina_id)"
           [style.background]="clase.activa ? 'var(--mat-sys-surface-container)' : null"
           [class.opacity-60]="!clase.activa"
         >

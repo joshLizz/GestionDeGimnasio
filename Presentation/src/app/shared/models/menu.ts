@@ -5,6 +5,8 @@ import { Roles } from './roles';
 export interface EntradaMenu {
   etiqueta: string;
   icono: string;
+  // Con este texto corto la vista también aparece en la barra inferior del teléfono (máximo cinco).
+  barra?: string;
 }
 
 export interface OpcionMenu extends EntradaMenu {

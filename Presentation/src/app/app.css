@@ -39,6 +39,12 @@
   letter-spacing: 0.04em;
 }
 
+.marca span {
+  font-family: var(--fuente-rotulo);
+  font-size: 1.375rem;
+  letter-spacing: 0.06em;
+}
+
 /* Ícono de la marca en un recuadro azul. */
 .marca mat-icon {
   display: grid;
@@ -57,6 +63,21 @@
 
 .usuario {
   font-size: 0.875rem;
+}
+
+/* Fecha y hora a la izquierda del nombre, separadas por una línea fina. */
+.reloj {
+  display: inline-block;
+  padding-right: 0.75rem;
+  border-right: 1px solid var(--mat-sys-outline);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reloj::first-letter {
+  text-transform: uppercase;
 }
 
 .cuenta {
@@ -150,11 +171,66 @@
   flex: 1;
 }
 
-/* En pantallas pequeñas el nombre ya aparece dentro del menú de la cuenta. */
+.titulo-movil {
+  display: none;
+  overflow: hidden;
+  font: var(--mat-sys-title-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Barra inferior del teléfono: queda pegada abajo mientras el contenido se desplaza. */
+.barra-inferior {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.barra-inferior a {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 52px;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.barra-inferior a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
+
+.barra-inferior a.activa {
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.barra-inferior a.activa mat-icon {
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+}
+
+/* En pantallas pequeñas el nombre ya aparece dentro del menú de la cuenta y el encabezado
+   muestra la vista abierta en lugar de la marca. */
 @media (max-width: 599px) {
   .marca span,
-  .usuario {
+  .usuario,
+  .reloj {
     display: none;
+  }
+
+  .titulo-movil {
+    display: block;
   }
 }
 

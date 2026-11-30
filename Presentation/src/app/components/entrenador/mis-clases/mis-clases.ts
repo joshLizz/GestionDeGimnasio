@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { diaSemanaDe, horaCorta, hoyISO } from '../../../shared/helpers/fechas';
+import { saludo } from '../../../shared/helpers/formato';
 import { Clase, DIAS_SEMANA } from '../../../shared/models/clase.model';
 import { listaDe } from '../../../shared/services/api';
 import { AuthService } from '../../../shared/services/auth.service';
@@ -18,7 +19,10 @@ import { InscritosClase } from '../../shared/inscritos-clase/inscritos-clase';
 })
 export class MisClases {
   private readonly dialogo = inject(MatDialog);
-  private readonly perfilId = inject(AuthService).usuario()?.perfil_id;
+  private readonly usuario = inject(AuthService).usuario;
+  private readonly perfilId = this.usuario()?.perfil_id;
+
+  protected readonly titulo = computed(() => saludo(this.usuario()?.nombre));
 
   protected readonly recurso = inject(ClaseService).todas();
   private readonly lista = listaDe(this.recurso);

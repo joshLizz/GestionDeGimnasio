@@ -16,13 +16,20 @@
         <mat-icon>menu</mat-icon>
       </button>
 
-      <a routerLink="/home" class="marca">
+      <a routerLink="/home" class="marca" aria-label="Iron Ground Gym, ir al inicio">
         <mat-icon aria-hidden="true">fitness_center</mat-icon>
         <span>IRON GROUND GYM</span>
       </a>
 
+      @if (tituloVista()) {
+        <span class="titulo-movil" aria-hidden="true">{{ tituloVista() }}</span>
+      }
+
       <span class="espacio"></span>
 
+      <time class="reloj" [attr.datetime]="ahora().toISOString()">
+        {{ ahora() | date: 'EEE d MMM' }} · {{ ahora() | date: 'h:mm a' }}
+      </time>
       <span class="usuario">{{ auth.usuario()?.nombre }}</span>
       <button
         matIconButton
@@ -83,7 +90,20 @@
       <main id="contenido" #contenido tabindex="-1" class="principal">
         <router-outlet />
       </main>
-      <footer class="pie">© {{ anio }} Iron Ground Gym</footer>
+      <!-- En el teléfono del socio la barra inferior ocupa ese lugar. -->
+      @if (!barraInferior().length) {
+        <footer class="pie">© {{ anio }} Iron Ground Gym. Todos los derechos reservados.</footer>
+      }
+      @if (barraInferior().length) {
+        <nav class="barra-inferior" aria-label="Accesos rápidos">
+          @for (opcion of barraInferior(); track opcion.ruta) {
+            <a [routerLink]="opcion.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page">
+              <mat-icon aria-hidden="true">{{ opcion.icono }}</mat-icon>
+              <span>{{ opcion.barra }}</span>
+            </a>
+          }
+        </nav>
+      }
     </mat-sidenav-content>
   </mat-sidenav-container>
 } @else {

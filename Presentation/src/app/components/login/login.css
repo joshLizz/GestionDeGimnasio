@@ -3,7 +3,9 @@
   place-items: center;
   min-height: 100dvh;
   padding: 1rem;
-  background: linear-gradient(160deg, var(--mat-sys-primary-container), var(--mat-sys-surface) 60%);
+  background:
+    var(--textura-moleteado),
+    linear-gradient(160deg, var(--mat-sys-primary-container), var(--mat-sys-surface) 60%);
 }
 
 .tarjeta {
@@ -22,7 +24,8 @@
 
 .encabezado h1 {
   margin: 0;
-  font: var(--mat-sys-headline-small);
+  font: 700 2.25rem/1.1 var(--fuente-rotulo);
+  letter-spacing: 0.06em;
 }
 
 .encabezado p {
@@ -40,10 +43,6 @@
   background: #465fff;
   color: #ffffff;
   font-size: 32px;
-}
-
-.encabezado h1 {
-  letter-spacing: 0.04em;
 }
 
 .campos {

@@ -1,6 +1,9 @@
 <header class="mb-4">
-  <h1 class="titulo-pagina">Mis clases</h1>
-  <p class="subtitulo">{{ total() }} clases por semana. Consulte los inscritos de cada fecha.</p>
+  <h1 class="titulo-pagina">{{ titulo() }}</h1>
+  <p class="subtitulo">
+    {{ total() === 1 ? 'Tiene 1 clase' : 'Tiene ' + total() + ' clases' }} por semana. Consulte los
+    inscritos de cada fecha.
+  </p>
 </header>
 
 @if (recurso.isLoading()) {

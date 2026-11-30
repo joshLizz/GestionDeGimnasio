@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { aFechaHora, diaSemanaDe, horaCorta, hoyISO } from '../../../shared/helpers/fechas';
+import { saludo } from '../../../shared/helpers/formato';
 import { DIAS_SEMANA } from '../../../shared/models/clase.model';
 import { listaDe, valorDe } from '../../../shared/services/api';
 import { AsistenciaService } from '../../../shared/services/asistencia.service';
@@ -16,12 +17,13 @@ import { SocioService } from '../../../shared/services/socio.service';
   selector: 'app-inicio',
   imports: [DatePipe, RouterLink, MatButtonModule, MatIconModule],
   templateUrl: './inicio.html',
+  styleUrl: './inicio.css',
 })
 export class Inicio {
   private readonly auth = inject(AuthService);
   private readonly socioId = signal(this.auth.usuario()?.perfil_id ?? null);
 
-  protected readonly nombre = computed(() => this.auth.usuario()?.nombre.split(' ')[0] ?? '');
+  protected readonly titulo = computed(() => saludo(this.auth.usuario()?.nombre));
   protected readonly horaCorta = horaCorta;
 
   protected readonly membresiaRecurso = inject(SocioService).membresiaActual(this.socioId);

@@ -148,19 +148,19 @@ export const routes: Routes = [
       {
         path: 'inicio',
         title: 'Inicio · Iron Ground Gym',
-        data: { menu: { etiqueta: 'Inicio', icono: 'home' } },
+        data: { menu: { etiqueta: 'Inicio', icono: 'home', barra: 'Inicio' } },
         loadComponent: () => import('./components/socio/inicio/inicio').then((m) => m.Inicio),
       },
       {
         path: 'checkin',
         title: 'Registrar entrada · Iron Ground Gym',
-        data: { menu: { etiqueta: 'Registrar entrada', icono: 'how_to_reg' } },
+        data: { menu: { etiqueta: 'Registrar entrada', icono: 'how_to_reg', barra: 'Entrada' } },
         loadComponent: () => import('./components/socio/checkin/checkin').then((m) => m.Checkin),
       },
       {
         path: 'horario',
         title: 'Horario · Iron Ground Gym',
-        data: { menu: { etiqueta: 'Horario', icono: 'calendar_month' } },
+        data: { menu: { etiqueta: 'Horario', icono: 'calendar_month', barra: 'Horario' } },
         loadComponent: () => import('./components/socio/horario/horario').then((m) => m.Horario),
       },
       {
@@ -173,7 +173,7 @@ export const routes: Routes = [
       {
         path: 'rutina',
         title: 'Mi rutina · Iron Ground Gym',
-        data: { menu: { etiqueta: 'Mi rutina', icono: 'fitness_center' } },
+        data: { menu: { etiqueta: 'Mi rutina', icono: 'fitness_center', barra: 'Rutina' } },
         loadComponent: () =>
           import('./components/socio/mi-rutina/mi-rutina').then((m) => m.MiRutina),
       },
@@ -187,7 +187,7 @@ export const routes: Routes = [
       {
         path: 'perfil',
         title: 'Mi perfil · Iron Ground Gym',
-        data: { menu: { etiqueta: 'Mi perfil', icono: 'person' } },
+        data: { menu: { etiqueta: 'Mi perfil', icono: 'person', barra: 'Perfil' } },
         loadComponent: () =>
           import('./components/socio/mi-perfil/mi-perfil').then((m) => m.MiPerfilSocio),
       },

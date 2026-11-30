@@ -15,17 +15,28 @@
     }
   </div>
 } @else {
-  <div class="columnas" role="group" [attr.aria-label]="titulo()">
+  <div
+    class="columnas"
+    [class.con-valores]="conValores()"
+    role="group"
+    [attr.aria-label]="titulo()"
+  >
     @for (punto of datos(); track $index) {
       <div
         class="columna"
         tabindex="0"
         [attr.aria-label]="punto.etiqueta + ': ' + formato()(punto.valor)"
       >
-        <span class="tip" aria-hidden="true">
-          {{ punto.etiqueta }}<br />
-          <strong>{{ formato()(punto.valor) }}</strong>
-        </span>
+        @if (conValores()) {
+          <span class="valor-columna" aria-hidden="true" [style.bottom.%]="alto(punto.valor)">
+            {{ formato()(punto.valor) }}
+          </span>
+        } @else {
+          <span class="tip" aria-hidden="true">
+            {{ punto.etiqueta }}<br />
+            <strong>{{ formato()(punto.valor) }}</strong>
+          </span>
+        }
         <div class="barra" [style.height.%]="alto(punto.valor)"></div>
       </div>
     }

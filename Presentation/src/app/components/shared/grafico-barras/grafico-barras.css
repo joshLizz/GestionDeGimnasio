@@ -40,6 +40,27 @@
   background: var(--serie-1);
 }
 
+/* Pocas columnas: barras más anchas y espacio arriba para el valor de la más alta. */
+.con-valores {
+  gap: 0.5rem;
+  padding-top: 1.5rem;
+}
+
+.con-valores .barra {
+  max-width: 56px;
+}
+
+.valor-columna {
+  position: absolute;
+  left: 50%;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
 .columna:hover .barra,
 .columna:focus-visible .barra {
   background: var(--serie-1-activa);
@@ -82,7 +103,7 @@
   min-width: 2px;
   overflow: visible;
   color: var(--mat-sys-on-surface-variant);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-align: center;
   white-space: nowrap;
 }

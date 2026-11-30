@@ -9,6 +9,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { filter, switchMap } from 'rxjs';
+import { colorDisciplina } from '../../../shared/helpers/disciplinas';
 import { sinAviso } from '../../../shared/helpers/errores-formulario';
 import { horaCorta } from '../../../shared/helpers/fechas';
 import {
@@ -56,6 +57,7 @@ export class Clases {
   protected readonly disciplinas = listaDe(inject(CatalogoService).disciplinas());
   protected readonly entrenadores = listaDe(inject(EntrenadorService).todos());
   protected readonly horaCorta = horaCorta;
+  protected readonly colorDisciplina = colorDisciplina;
 
   private readonly modeloFiltro = signal<FiltroForm>({
     disciplina_id: '',

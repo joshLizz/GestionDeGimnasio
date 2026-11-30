@@ -1,0 +1,38 @@
+/* Pase del socio: la tarjeta principal del inicio, con la franja de la marca a la izquierda y el
+   moleteado de una barra que se desvanece hacia el texto. */
+.pase {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.25rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-left: 4px solid #465fff;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.pase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--textura-moleteado);
+  mask-image: linear-gradient(to left, #000000, transparent 65%);
+}
+
+.dias {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dias .numero {
+  color: #32d583;
+  font: 700 3.5rem/1 var(--fuente-rotulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.dias.por-vencer .numero {
+  color: var(--mat-sys-tertiary);
+}

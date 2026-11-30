@@ -26,8 +26,8 @@
       <td mat-cell *matCellDef="let plan">{{ plan.duracion_dias }} días</td>
     </ng-container>
     <ng-container matColumnDef="precio">
-      <th mat-header-cell *matHeaderCellDef>Precio</th>
-      <td mat-cell *matCellDef="let plan">
+      <th mat-header-cell *matHeaderCellDef class="text-right!">Precio</th>
+      <td mat-cell *matCellDef="let plan" class="text-right!">
         {{ plan.precio | currency: 'CRC' : 'symbol-narrow' : '1.0-2' }}
       </td>
     </ng-container>

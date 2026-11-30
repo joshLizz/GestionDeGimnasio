@@ -1,6 +1,6 @@
 <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
   <div>
-    <h1 class="titulo-pagina">Hola, {{ auth.usuario()?.nombre }}</h1>
+    <h1 class="titulo-pagina">{{ titulo() }}</h1>
     <p class="subtitulo">Resumen del gimnasio · {{ datos()?.fecha | date: 'EEEE d MMMM y' }}</p>
   </div>
   <div class="flex flex-wrap gap-2">

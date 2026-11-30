@@ -18,6 +18,10 @@ export function mesCorto(mes: string): string {
   return `${MESES[numeroMes - 1]} ${anio}`;
 }
 
+// Saludo de la pantalla de inicio de cada rol con el nombre del gimnasio: 'Hola, IRON Carlos'.
+export const saludo = (nombre?: string | null) =>
+  `Hola, IRON ${nombre?.trim().split(' ')[0] ?? ''}`.trim();
+
 export const nombreDia = (dia: DiaSemana) => DIAS_SEMANA.find((d) => d.valor === dia)?.nombre ?? '';
 
 // 'Yoga · Lunes 06:00' para identificar una clase en selects y reportes.

@@ -28,6 +28,9 @@ export class GraficoBarras {
   // Con muchas columnas solo se rotulan algunas para que las etiquetas no se encimen.
   protected readonly cadaCuantas = computed(() => Math.max(1, Math.ceil(this.datos().length / 10)));
 
+  // Con pocas columnas (meses, días de la semana) el valor se lee sobre cada barra, sin pasar el mouse.
+  protected readonly conValores = computed(() => this.datos().length <= 8);
+
   protected alto(valor: number): number {
     return Math.max(0, Math.min(100, (valor * 100) / this.tope()));
   }
