@@ -62,7 +62,11 @@ export interface RutinaNueva {
 }
 
 // Si se envían ejercicios, el backend reemplaza la lista completa.
-export type RutinaCambios = Partial<Omit<RutinaNueva, 'socio_id'>>;
+// objetivo y fecha_fin en null borran el valor guardado; si se omiten, se conserva.
+export type RutinaCambios = Partial<Omit<RutinaNueva, 'socio_id' | 'objetivo' | 'fecha_fin'>> & {
+  objetivo?: string | null;
+  fecha_fin?: string | null;
+};
 
 export interface FiltroRutinas {
   socio?: string;

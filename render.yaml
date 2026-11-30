@@ -57,12 +57,17 @@ services:
           name: gym-datos
           envVarKey: INTERNAL_KEY
 
-  # La web se agrega cuando el frontend tenga su Dockerfile (carpeta Presentation)
-  # - type: web
-  #   name: gym-web
-  #   runtime: docker
-  #   plan: free
-  #   region: oregon
-  #   branch: main
-  #   dockerContext: ./Presentation
-  #   dockerfilePath: ./Presentation/Dockerfile
+  # Nginx sirve Angular y reenvía /api/ a Business: el navegador ve un solo dominio y no necesita CORS
+  - type: web
+    name: gym-web
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerContext: ./Presentation
+    dockerfilePath: ./Presentation/Dockerfile
+    healthCheckPath: /
+    envVars:
+      # Sin /api al final; si Render agrega un sufijo al nombre de Business, corregir esta URL
+      - key: API_UPSTREAM
+        value: https://gym-negocio.onrender.com

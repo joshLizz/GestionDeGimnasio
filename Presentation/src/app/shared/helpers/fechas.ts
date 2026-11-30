@@ -12,7 +12,7 @@ export function hoyISO(): string {
   return aISO(new Date());
 }
 
-// 'AAAA-MM-DD' → Date local a medianoche (new Date('AAAA-MM-DD') la interpretaría en UTC).
+// Convierte 'AAAA-MM-DD' en un Date local a medianoche (new Date('AAAA-MM-DD') la interpretaría en UTC).
 export function desdeISO(iso: string): Date {
   const [anio, mes, dia] = iso.slice(0, 10).split('-').map(Number);
   return new Date(anio, mes - 1, dia);
@@ -56,7 +56,7 @@ export function edadEnAnios(nacimientoISO: string): number {
   return edad;
 }
 
-// '06:30:00' → '06:30'
+// '06:30:00' queda como '06:30'
 export function horaCorta(hora: string | null | undefined): string {
   return hora ? hora.slice(0, 5) : '';
 }

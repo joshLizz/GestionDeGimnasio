@@ -124,7 +124,7 @@ class Usuario {
         }
 
         $usuario = $this->consultaBase()->where('usuarios.id', $user->id)->first();
-        return $this->json($response, ['data' => $usuario], 201);
+        return $this->json($response, ['message' => 'Usuario creado correctamente.', 'data' => $usuario], 201);
     }
 
     public function updateEstado(Request $request, Response $response, array $args): Response {

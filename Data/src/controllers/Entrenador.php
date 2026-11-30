@@ -117,7 +117,7 @@ class Entrenador {
         }
 
         $entrenador = $this->consultaBase()->where('entrenadores.id', $entrenador->id)->first();
-        return $this->json($response, ['data' => $entrenador], 201);
+        return $this->json($response, ['message' => 'Entrenador creado correctamente.', 'data' => $entrenador], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -142,7 +142,7 @@ class Entrenador {
         $entrenador->save();
 
         $entrenador = $this->consultaBase()->where('entrenadores.id', $entrenador->id)->first();
-        return $this->json($response, ['data' => $entrenador], 200);
+        return $this->json($response, ['message' => 'Entrenador actualizado correctamente.', 'data' => $entrenador], 200);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {

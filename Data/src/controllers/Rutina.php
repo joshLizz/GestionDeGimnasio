@@ -208,7 +208,7 @@ class Rutina {
             }
         });
 
-        return $this->json($response, ['data' => $this->detalle((int) $rutina->id)], 200);
+        return $this->json($response, ['message' => 'Rutina actualizada correctamente.', 'data' => $this->detalle((int) $rutina->id)], 200);
     }
 
     public function finalizar(Request $request, Response $response, array $args): Response {

@@ -317,9 +317,9 @@ export class FrmRutina {
               this.rutina.id,
               {
                 nombre: m.nombre.trim(),
-                objetivo: m.objetivo.trim() || undefined,
+                objetivo: m.objetivo.trim() || null,
                 fecha_inicio: m.fecha_inicio,
-                fecha_fin: m.fecha_fin || undefined,
+                fecha_fin: m.fecha_fin || null,
                 ejercicios,
                 ...(this.esAdmin && m.entrenador_id ? { entrenador_id: m.entrenador_id } : {}),
               },

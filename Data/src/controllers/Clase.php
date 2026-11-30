@@ -114,7 +114,7 @@ class Clase {
 
         $clase = ClaseModel::create($valores + ['activa' => true]);
         $clase = $this->consultaBase()->where('clases.id', $clase->id)->first();
-        return $this->json($response, ['data' => $clase], 201);
+        return $this->json($response, ['message' => 'Clase creada correctamente.', 'data' => $clase], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -146,7 +146,7 @@ class Clase {
         $clase->save();
 
         $clase = $this->consultaBase()->where('clases.id', $clase->id)->first();
-        return $this->json($response, ['data' => $clase], 200);
+        return $this->json($response, ['message' => 'Clase actualizada correctamente.', 'data' => $clase], 200);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {

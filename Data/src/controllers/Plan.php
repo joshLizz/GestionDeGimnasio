@@ -53,7 +53,7 @@ class Plan {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => PlanModel::find($plan->id)], 201);
+        return $this->json($response, ['message' => 'Plan creado correctamente.', 'data' => PlanModel::find($plan->id)], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -81,7 +81,7 @@ class Plan {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => PlanModel::find($plan->id)], 200);
+        return $this->json($response, ['message' => 'Plan actualizado correctamente.', 'data' => PlanModel::find($plan->id)], 200);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {

@@ -12,7 +12,7 @@ export const numero = (valor: number) => valor.toLocaleString('es-CR');
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
 
-// '2026-11' → 'nov 2026'
+// '2026-11' queda como 'nov 2026'
 export function mesCorto(mes: string): string {
   const [anio, numeroMes] = mes.split('-').map(Number);
   return `${MESES[numeroMes - 1]} ${anio}`;

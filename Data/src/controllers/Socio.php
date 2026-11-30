@@ -154,7 +154,7 @@ class Socio {
         }
 
         $socio = $this->consultaBase(false)->where('socios.id', $socio->id)->first();
-        return $this->json($response, ['data' => $socio], 201);
+        return $this->json($response, ['message' => 'Socio creado correctamente.', 'data' => $socio], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -216,7 +216,7 @@ class Socio {
         }
 
         $socio = $this->consultaBase(false)->where('socios.id', $socio->id)->first();
-        return $this->json($response, ['data' => $socio], 200);
+        return $this->json($response, ['message' => 'Datos del socio actualizados correctamente.', 'data' => $socio], 200);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {

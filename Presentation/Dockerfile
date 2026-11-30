@@ -13,5 +13,8 @@ COPY nginx/seguridad.conf /etc/nginx/snippets/seguridad.conf
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=compilacion /app/dist/Presentation/browser /usr/share/nginx/html
 # Servicio de Business dentro de la red de docker compose; se puede cambiar al ejecutar.
-ENV API_UPSTREAM=http://webnegocio:80
+# En Render: API_UPSTREAM=https://gym-negocio.onrender.com y PORT lo pone Render.
+ENV API_UPSTREAM=http://webnegocio:80 \
+    PORT=80 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 EXPOSE 80
