@@ -1,4 +1,4 @@
-# Gestión de Gimnasio · Frontend (Capa 4)
+# Iron Ground Gym · Frontend (Capa 4)
 
 Aplicación web en Angular 22 que consume la API de Business (`/api`, puerto 9091). Tiene tres roles: administrador, entrenador y socio. También se empaqueta como app de Android con Capacitor.
 

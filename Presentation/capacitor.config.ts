@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.gestiondegimnasio.app',
-  appName: 'Gestión de Gimnasio',
+  appName: 'Iron Ground Gym',
   webDir: 'dist/Presentation/browser',
   server: {
     // La API local corre por HTTP: la WebView debe servirse en http://localhost
