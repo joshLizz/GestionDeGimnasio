@@ -5,6 +5,7 @@ import { RespuestaLogin, TokenPayload, UsuarioSesion } from '../models/auth.mode
 export const CLAVE_TOKEN = 'gym_token';
 const CLAVE_TKREF = 'gym_tkref';
 const CLAVE_USUARIO = 'gym_usuario';
+export const CLAVES_SESION = [CLAVE_TOKEN, CLAVE_TKREF, CLAVE_USUARIO];
 
 @Injectable({ providedIn: 'root' })
 export class TokenService {

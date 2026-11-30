@@ -7,7 +7,7 @@ import { SIN_AVISO } from '../helpers/interceptors/error.interceptor';
 import { RespuestaAccion } from '../models/api.model';
 import { CambioPassword, Credenciales, RespuestaLogin, UsuarioSesion } from '../models/auth.model';
 import { INICIO_POR_ROL } from '../models/roles';
-import { CLAVE_TOKEN, TokenService } from './token.service';
+import { CLAVES_SESION, TokenService } from './token.service';
 
 const API_AUTH = `${environment.apiUrl}/auth`;
 const MARGEN_REFRESCO_S = 60;
@@ -39,8 +39,10 @@ export class AuthService {
       this.programarRefresco();
     }
     // Si otra pestaña renueva o cierra la sesión, esta toma el mismo estado y no refresca por su cuenta.
+    // Se escuchan las tres claves: al cerrar sesión se borran una por una y, cuando llega el aviso del
+    // token, las otras dos todavía existen; el aviso de la última ya ve la sesión cerrada.
     window.addEventListener('storage', (evento) => {
-      if (evento.key === CLAVE_TOKEN || evento.key === null) {
+      if (evento.key === null || CLAVES_SESION.includes(evento.key)) {
         this.sincronizar();
       }
     });

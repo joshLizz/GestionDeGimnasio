@@ -139,4 +139,21 @@ describe('AuthService', () => {
     expect(tokens.haySesion).toBe(false);
     expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { password: 1 } });
   });
+
+  it('si otra pestaña cierra la sesión, esta también la cierra aunque el token se borre primero', () => {
+    tokens.guardar(sesion(crearToken(3600), 'R1'));
+    const auth = TestBed.inject(AuthService);
+    const avisar = (key: string) => window.dispatchEvent(new StorageEvent('storage', { key }));
+
+    // La otra pestaña borra las claves una por una, como TokenService.limpiar().
+    localStorage.removeItem('gym_token');
+    avisar('gym_token');
+    localStorage.removeItem('gym_tkref');
+    avisar('gym_tkref');
+    localStorage.removeItem('gym_usuario');
+    avisar('gym_usuario');
+
+    expect(auth.autenticado()).toBe(false);
+    expect(navegar).toHaveBeenCalledWith(['/login']);
+  });
 });
