@@ -43,7 +43,7 @@ export class PrintService {
       startY: 30,
       head: [datos.columnas],
       body: datos.filas.map((fila) => fila.map((celda) => celda ?? '')),
-      headStyles: { fillColor: [160, 65, 0] },
+      headStyles: { fillColor: [70, 95, 255] },
       styles: { fontSize: 9 },
     });
 

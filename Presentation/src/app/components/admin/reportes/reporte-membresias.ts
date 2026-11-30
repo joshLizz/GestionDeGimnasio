@@ -14,12 +14,12 @@ import { DatosExportacion, PrintService } from '../../../shared/services/print.s
 import { ReporteService } from '../../../shared/services/reporte.service';
 import { GraficoBarras } from '../../shared/grafico-barras/grafico-barras';
 
-// Orden y colores fijos (validados para daltonismo); cada parte lleva su etiqueta y valor visibles.
+// Orden y colores fijos (validados para daltonismo sobre el fondo oscuro); cada parte lleva su etiqueta y valor visibles.
 const ESTADOS = [
-  { clave: 'activas', nombre: 'Activas', color: '#257de0' },
-  { clave: 'vencidas', nombre: 'Vencidas', color: '#f47230' },
-  { clave: 'canceladas', nombre: 'Canceladas', color: '#00b894' },
-  { clave: 'programadas', nombre: 'Programadas', color: '#f2a600' },
+  { clave: 'activas', nombre: 'Activas', color: '#465fff' },
+  { clave: 'vencidas', nombre: 'Vencidas', color: '#e76624' },
+  { clave: 'canceladas', nombre: 'Canceladas', color: '#00a888' },
+  { clave: 'programadas', nombre: 'Programadas', color: '#d28e05' },
 ] as const;
 
 @Component({

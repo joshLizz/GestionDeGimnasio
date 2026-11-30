@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 0.75rem;
-  background: var(--mat-sys-surface);
+  background: var(--mat-sys-surface-container);
 }
 
 /* Reserva el alto de la barra para que la tabla no salte al cargar. */

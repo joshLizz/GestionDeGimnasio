@@ -1,21 +1,93 @@
 @use '@angular/material' as mat;
 
+// Tema oscuro con fondo azul marino y azul #465fff como color de marca. Material genera la base
+// y después se ajustan los tonos del sistema para que coincidan con esa paleta. Todos los textos
+// cumplen al menos 4.5:1 de contraste sobre su fondo.
 html {
   height: 100%;
+  color-scheme: dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$orange-palette,
-        tertiary: mat.$azure-palette,
+        theme-type: dark,
+        primary: mat.$blue-palette,
+        tertiary: mat.$orange-palette,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+
+  // Superficies: fondo de la página, tarjetas y capas superiores.
+  --mat-sys-surface: #101828;
+  --mat-sys-background: #101828;
+  --mat-sys-surface-dim: #0c1220;
+  --mat-sys-surface-bright: #253144;
+  --mat-sys-surface-container-lowest: #0c1220;
+  --mat-sys-surface-container-low: #131b2a;
+  --mat-sys-surface-container: #161f2e;
+  --mat-sys-surface-container-high: #1d2939;
+  --mat-sys-surface-container-highest: #253144;
+  --mat-sys-surface-variant: #1d2939;
+  --mat-sys-on-surface: #e4e7ec;
+  --mat-sys-on-background: #e4e7ec;
+  --mat-sys-on-surface-variant: #98a2b3;
+  --mat-sys-outline: #475467;
+  --mat-sys-outline-variant: #1d2939;
+  --mat-sys-inverse-surface: #e4e7ec;
+  --mat-sys-inverse-on-surface: #101828;
+
+  // Marca: texto, íconos y bordes en #7592ff; los botones principales usan #465fff.
+  --mat-sys-primary: #7592ff;
+  --mat-sys-on-primary: #101828;
+  --mat-sys-primary-container: #19234a;
+  --mat-sys-on-primary-container: #a5b8ff;
+  --mat-sys-inverse-primary: #465fff;
+  --mat-sys-surface-tint: #465fff;
+  --mat-sys-secondary: #98a2b3;
+  --mat-sys-on-secondary: #101828;
+  --mat-sys-secondary-container: #19234a;
+  --mat-sys-on-secondary-container: #a5b8ff;
+
+  // Avisos (ámbar) y errores (rojo) con fondos al 15 %.
+  --mat-sys-tertiary: #fdb022;
+  --mat-sys-on-tertiary: #101828;
+  --mat-sys-tertiary-container: #383028;
+  --mat-sys-on-tertiary-container: #fdb022;
+  --mat-sys-error: #f97066;
+  --mat-sys-on-error: #101828;
+  --mat-sys-error-container: #372530;
+  --mat-sys-on-error-container: #fda29b;
+
+  @include mat.button-overrides(
+    (
+      filled-container-color: #465fff,
+      filled-label-text-color: #ffffff,
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: var(--mat-sys-surface-container),
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--mat-sys-surface-container),
+    )
+  );
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--mat-sys-surface-container-high),
+    )
+  );
 }
 
 body {
-  color-scheme: light;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);

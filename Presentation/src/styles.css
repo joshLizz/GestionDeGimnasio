@@ -46,8 +46,8 @@
 }
 
 .estado-ok {
-  background: #d7f5dd;
-  color: #0b5a1f;
+  background: #153637;
+  color: #32d583;
 }
 
 .estado-alerta {
@@ -63,6 +63,11 @@
 .estado-neutro {
   background: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface-variant);
+}
+
+/* Tarjetas: las secciones con borde redondeado de las vistas llevan el fondo de tarjeta. */
+main .rounded-xl.border {
+  background-color: var(--mat-sys-surface-container);
 }
 
 /* Tablas: filas compactas y columna de acciones angosta. */

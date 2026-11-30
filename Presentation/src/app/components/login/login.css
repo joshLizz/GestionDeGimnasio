@@ -31,10 +31,19 @@
 }
 
 .logo {
-  width: 48px;
-  height: 48px;
-  font-size: 48px;
-  color: var(--mat-sys-primary);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.5rem;
+  border-radius: 0.875rem;
+  background: #465fff;
+  color: #ffffff;
+  font-size: 32px;
+}
+
+.encabezado h1 {
+  letter-spacing: 0.04em;
 }
 
 .campos {
