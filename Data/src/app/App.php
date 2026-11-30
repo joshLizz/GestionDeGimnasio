@@ -1,7 +1,9 @@
 <?php
 use Slim\Factory\AppFactory;
 use DI\Container;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Exception\HttpException;
 
 require __DIR__ . '/../../vendor/autoload.php';
@@ -34,6 +36,21 @@ require_once "routes.php";
 require_once "config.php";
 require_once "conexion.php";
 require_once "eloquent.php";
+
+// En la nube el servicio de datos queda con URL pública; con INTERNAL_KEY solo atiende a la capa de negocio.
+// GET / queda libre porque la plataforma lo usa para saber si el servicio está vivo
+$app->add(function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($app): ResponseInterface {
+    $llave = (string) ($_ENV['INTERNAL_KEY'] ?? '');
+    $esChequeo = $request->getMethod() === 'GET' && $request->getUri()->getPath() === '/';
+
+    if ($llave === '' || $esChequeo || hash_equals($llave, $request->getHeaderLine('X-Internal-Key'))) {
+        return $handler->handle($request);
+    }
+
+    $response = $app->getResponseFactory()->createResponse(403);
+    $response->getBody()->write(json_encode(['error' => 'Acceso no autorizado al servicio de datos.'], JSON_UNESCAPED_UNICODE));
+    return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
+});
 
 $errorMiddleware = $app->addErrorMiddleware(false, true, false);
 $errorMiddleware->setDefaultErrorHandler(

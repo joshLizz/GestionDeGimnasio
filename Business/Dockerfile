@@ -4,21 +4,27 @@ WORKDIR /var/www/html
 RUN a2enmod rewrite
 RUN a2enmod actions
 
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-php -r "if (hash_file('sha384', 'composer-setup.php') === 'c8b085408188070d5f52bcfe4ecfbee5f727afa458b2573b8eaaf77b3419b0bf2768dc67c86944da1544f06fa544fd47') { echo 'Installer verified'.PHP_EOL; } else { echo 'Installer corrupt'.PHP_EOL; unlink('composer-setup.php'); exit(1); }" && \
-php composer-setup.php && \
-php -r "unlink('composer-setup.php');" && \
-mv composer.phar /usr/local/bin/composer 
+RUN apt update && apt install -y zip git ca-certificates
 
- COPY ./Business/composer.json .
- COPY ./Business/.env .
+# Composer se toma de su imagen oficial para no depender del hash del instalador, que cambia con cada versión
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
- RUN apt update && apt install -y zip
- RUN apt update && apt install -y git
+COPY ./Business/composer.json .
+RUN composer install --no-interaction
 
- RUN composer install
-
- RUN composer dump-autoload
-
+# El código va dentro de la imagen para la nube; en docker compose los volúmenes lo reemplazan
+COPY ./Business/public ./public
+COPY ./Business/src ./src
+COPY ./Business/tests ./tests
+COPY ./Business/phpunit.xml .
+RUN composer dump-autoload
 
 RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf
+
+COPY ./Business/docker-entrypoint.sh /usr/local/bin/gym-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/gym-entrypoint && chmod +x /usr/local/bin/gym-entrypoint
+
+ENV PORT=80
+EXPOSE 80
+ENTRYPOINT ["gym-entrypoint"]
+CMD ["apache2-foreground"]

@@ -24,6 +24,7 @@ services:
     volumes:
       - ./Data/public:/var/www/html/public
       - ./Data/src:/var/www/html/src
+      - ./Data/.env:/var/www/html/.env:ro
     build:
       context: .
       dockerfile: ./Data/Dockerfile
@@ -40,6 +41,7 @@ services:
       - ./Business/src:/var/www/html/src
       - ./Business/tests:/var/www/html/tests
       - ./Business/phpunit.xml:/var/www/html/phpunit.xml:ro
+      - ./Business/.env:/var/www/html/.env:ro
     build:
       context: .
       dockerfile: ./Business/Dockerfile

@@ -9,14 +9,18 @@ final class DataService {
     private ClientInterface $client;
 
     public function __construct(object $config) {
+        $headers = ['Accept' => 'application/json'];
+        // En la nube el servicio de datos solo responde si recibe la llave compartida
+        if ($config->internal_key !== '') {
+            $headers['X-Internal-Key'] = $config->internal_key;
+        }
+
         $this->client = new Client([
             'base_uri' => rtrim($config->api_data, '/') . '/',
             'timeout' => $config->timeout,
             'connect_timeout' => $config->timeout,
             'http_errors' => false,
-            'headers' => [
-                'Accept' => 'application/json',
-            ],
+            'headers' => $headers,
         ]);
     }
 

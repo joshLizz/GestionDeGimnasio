@@ -1,0 +1,68 @@
+# Blueprint de Render: en el panel, New + > Blueprint > elegir este repositorio.
+# La base de datos MySQL va aparte en Aiven (plan gratuito) porque los discos de Render se borran al reiniciar.
+# Si Render agrega un sufijo a algún nombre, corregir API_DATA con la URL real del servicio de datos.
+
+services:
+  - type: web
+    name: gym-datos
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./Data/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        value: avnadmin
+      - key: DB_PASSW
+        sync: false
+      - key: DB_NAME
+        value: gimnasio
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_CA
+        value: /etc/secrets/ca.pem
+      - key: INTERNAL_KEY
+        generateValue: true
+
+  - type: web
+    name: gym-negocio
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./Business/Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: KEY
+        generateValue: true
+      - key: API_DATA
+        value: https://gym-datos.onrender.com/api
+      # El plan gratis apaga los servicios sin uso; el primer llamado tarda en despertar a Data
+      - key: API_TIMEOUT
+        value: "60"
+      - key: JWT_TTL
+        value: "3600"
+      - key: CORS_ALLOWED_ORIGINS
+        value: http://localhost,https://localhost,capacitor://localhost
+      - key: INTERNAL_KEY
+        fromService:
+          type: web
+          name: gym-datos
+          envVarKey: INTERNAL_KEY
+
+  # La web se agrega cuando el frontend tenga su Dockerfile (carpeta Presentation)
+  # - type: web
+  #   name: gym-web
+  #   runtime: docker
+  #   plan: free
+  #   region: oregon
+  #   branch: main
+  #   dockerContext: ./Presentation
+  #   dockerfilePath: ./Presentation/Dockerfile
