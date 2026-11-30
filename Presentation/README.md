@@ -105,9 +105,26 @@ webpresentacion:
 
 ## Android
 
+La carpeta `android/` no se versiona: se genera la primera vez con Capacitor.
+
 ```bash
-pnpm exec cap add android   # solo la primera vez, si aún no existe la carpeta android/
-pnpm android
+pnpm exec cap add android   # solo la primera vez
+pnpm android                # compila, sincroniza y abre Android Studio
 ```
 
-Compila con `environment.android.ts`, copia el resultado a `android/` y abre Android Studio para generar el APK. La app usa HTTP para hablar con la API local, por eso `capacitor.config.ts` habilita `cleartext`.
+En Android Studio, el APK se genera con **Build > Build App Bundle(s) / APK(s) > Build APK(s)** y queda en `android/app/build/outputs/apk/debug/`.
+
+**Paso obligatorio para la cámara.** Después de `cap add android`, agregue esto en `android/app/src/main/AndroidManifest.xml`, dentro de `<manifest>` y antes de `<uses-permission>`:
+
+```xml
+<queries>
+    <intent>
+        <action android:name="android.media.action.IMAGE_CAPTURE" />
+    </intent>
+</queries>
+```
+
+Sin esa declaración, en Android 11 o superior el botón "Tomar foto" del perfil abre el selector de archivos en vez de la cámara. No hace falta el permiso `CAMERA`: la foto la toma la app de cámara del sistema.
+
+- La app usa HTTP para la API local: `server.cleartext` en `capacitor.config.ts` lo habilita al sincronizar.
+- El emulador llega al equipo anfitrión por `10.0.2.2`, así que la API debe estar en el puerto 9091.
