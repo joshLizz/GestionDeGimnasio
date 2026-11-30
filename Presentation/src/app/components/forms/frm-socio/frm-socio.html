@@ -1,11 +1,11 @@
 <h2 mat-dialog-title>{{ esNuevo ? 'Nuevo socio' : 'Editar socio' }}</h2>
 
 <form [formRoot]="formulario">
-  <mat-dialog-content class="grid! grid-cols-1 gap-x-3 sm:grid-cols-2">
-    <mat-form-field appearance="outline">
+  <mat-dialog-content class="grid! grid-cols-1 items-start gap-x-3 gap-y-2 sm:grid-cols-2">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Cédula</mat-label>
       <input matInput [formField]="formulario.cedula" placeholder="1-2345-6789" />
-      <mat-hint>0-0000-0000 o DIMEX de 11 a 12 dígitos</mat-hint>
+      <mat-hint>0-0000-0000 o DIMEX (11-12 dígitos)</mat-hint>
       <mat-error>{{ formulario.cedula().errors()[0]?.message }}</mat-error>
     </mat-form-field>
 
@@ -34,7 +34,7 @@
     </mat-form-field>
 
     @if (esNuevo) {
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Usuario</mat-label>
         <input
           matInput
@@ -46,7 +46,7 @@
         <mat-error>{{ formulario.username().errors()[0]?.message }}</mat-error>
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Contraseña inicial</mat-label>
         <input
           matInput
