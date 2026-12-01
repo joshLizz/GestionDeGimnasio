@@ -32,9 +32,9 @@ En desarrollo la app llama directamente a `http://localhost:9091/api`.
 
 | Archivo                      | `apiUrl`                    | Cuándo se usa                                         |
 | ---------------------------- | --------------------------- | ----------------------------------------------------- |
-| `environment.development.ts` | `http://localhost:9091/api` | `pnpm start`                                          |
-| `environment.ts`             | `/api`                      | Producción: nginx pasa `/api` a Business              |
-| `environment.android.ts`     | `http://10.0.2.2:9091/api`  | Emulador de Android (10.0.2.2 es el equipo anfitrión) |
+| `environment.development.ts` | `http://localhost:9091/api`            | `pnpm start`                                          |
+| `environment.ts`             | `/api`                                 | Producción: nginx pasa `/api` a Business              |
+| `environment.android.ts`     | `https://gym-negocio.onrender.com/api` | App Android (APK) conectada a Business en Render      |
 
 ## Usuarios de prueba
 
@@ -105,26 +105,15 @@ webpresentacion:
 
 ## Android
 
-La carpeta `android/` no se versiona: se genera la primera vez con Capacitor.
+La carpeta `android/` está versionada en el repositorio con la configuración de Capacitor y los permisos requeridos ya aplicados en `android/app/src/main/AndroidManifest.xml` (`<queries>` con `android.media.action.IMAGE_CAPTURE` para la cámara en Android 11+ y `android:usesCleartextTraffic="true"`). No hace falta ejecutar `cap add android`.
 
 ```bash
-pnpm exec cap add android   # solo la primera vez
+pnpm run build:android      # compila Angular (--configuration android) y sincroniza Capacitor
 pnpm android                # compila, sincroniza y abre Android Studio
 ```
 
-En Android Studio, el APK se genera con **Build > Build App Bundle(s) / APK(s) > Build APK(s)** y queda en `android/app/build/outputs/apk/debug/`.
+En Android Studio, selecciona la configuración `app` en la barra superior y genera el APK con **Build > Build App Bundle(s) / APK(s) > Build APK(s)** (o con `./gradlew assembleDebug` dentro de `android/`). El resultado queda en `android/app/build/outputs/apk/debug/`.
 
-**Paso obligatorio para la cámara.** Después de `cap add android`, agregue esto en `android/app/src/main/AndroidManifest.xml`, dentro de `<manifest>` y antes de `<uses-permission>`:
-
-```xml
-<queries>
-    <intent>
-        <action android:name="android.media.action.IMAGE_CAPTURE" />
-    </intent>
-</queries>
-```
-
-Sin esa declaración, en Android 11 o superior el botón "Tomar foto" del perfil abre el selector de archivos en vez de la cámara. No hace falta el permiso `CAMERA`: la foto la toma la app de cámara del sistema.
-
-- La app usa HTTP para la API local: `server.cleartext` en `capacitor.config.ts` lo habilita al sincronizar.
-- El emulador llega al equipo anfitrión por `10.0.2.2`, así que la API debe estar en el puerto 9091.
+- Por defecto, `src/environments/environment.android.ts` apunta a la API publicada en Render (`https://gym-negocio.onrender.com/api`), por lo que la APK funciona desde cualquier red (incluidos datos móviles).
+- `capacitor.config.ts` mantiene `androidScheme: 'http'` para conservar el origen `http://localhost` permitido en CORS y `cleartext: true` para permitir pruebas locales si se cambia temporalmente `apiUrl` a `http://10.0.2.2:9091/api` (emulador) o a la IP local de la PC en puerto 9091.
+- La declaración `<queries>` con `IMAGE_CAPTURE` en `AndroidManifest.xml` permite que "Tomar foto" abra la cámara del sistema en Android 11+ sin solicitar permiso `CAMERA`.
