@@ -1,0 +1,1280 @@
+openapi: 3.0.3
+info:
+  title: API de negocio - Iron Ground Gym
+  version: 1.0.0
+  description: |
+    API REST de la capa de negocio del sistema de gestión de gimnasio. Valida los datos, aplica los
+    permisos por rol y consulta la capa de datos.
+
+    Para probar los endpoints protegidos: ejecutar `POST /auth/login`, copiar el `token` de la respuesta
+    y pegarlo en el botón **Authorize**.
+
+    Roles: 1 = Administrador, 2 = Entrenador, 3 = Socio. Un socio solo puede consultar o modificar su
+    propia información; si intenta acceder a la de otro recibe 403.
+
+    Todas las respuestas son JSON. Los errores llegan como `{"error": "mensaje"}` y los errores de
+    validación como `{"errors": {"campo": "mensaje"}}` con estado 422.
+servers:
+  - url: /api
+    description: Mismo servidor que sirve esta documentación
+  - url: http://localhost:9091/api
+    description: Docker compose local
+  - url: https://gym-negocio.onrender.com/api
+    description: Render
+security:
+  - bearerAuth: []
+tags:
+  - name: Autenticación
+  - name: Socios
+  - name: Entrenadores
+  - name: Planes
+  - name: Membresías
+  - name: Pagos
+  - name: Clases
+  - name: Reservas
+  - name: Asistencias
+  - name: Rutinas
+  - name: Usuarios
+  - name: Reportes
+  - name: Catálogos
+
+paths:
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: admin }
+                password: { type: string, example: Gimnasio2026 }
+      responses:
+        '200':
+          description: Tokens de acceso y de refresco
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tokens' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/Validacion' }
+        '502': { $ref: '#/components/responses/SinDatos' }
+
+  /auth/refresh-session/{id}:
+    post:
+      tags: [Autenticación]
+      summary: Renovar la sesión con el token de refresco
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tkRef]
+              properties:
+                tkRef: { type: string }
+      responses:
+        '200':
+          description: Tokens nuevos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tokens' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /auth/me:
+    get:
+      tags: [Autenticación]
+      summary: Datos de la sesión actual
+      responses:
+        '200':
+          description: Usuario dueño del token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      username: { type: string }
+                      rol_id: { type: integer }
+                      perfil_id: { type: integer, nullable: true }
+                      expira: { type: string, example: '2026-12-01 18:30:00' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /auth/logout:
+    delete:
+      tags: [Autenticación]
+      summary: Cerrar sesión
+      description: Borra el token de refresco guardado; el token de acceso deja de servir en la siguiente petición.
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /auth/password:
+    patch:
+      tags: [Autenticación]
+      summary: Cambiar la contraseña propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actual, nueva]
+              properties:
+                actual: { type: string }
+                nueva: { $ref: '#/components/schemas/Password' }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /socios:
+    get:
+      tags: [Socios]
+      summary: Listar todos los socios
+      description: 'Roles: administrador y entrenador.'
+      responses:
+        '200': { $ref: '#/components/responses/ListaSocios' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+    post:
+      tags: [Socios]
+      summary: Registrar un socio y su usuario
+      description: 'Rol: administrador. Crea el usuario con rol Socio en la misma transacción.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocioNuevo' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /socios/filter/{offset}/{limit}:
+    get:
+      tags: [Socios]
+      summary: Buscar socios con paginación
+      description: 'Roles: administrador y entrenador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: cedula, in: query, schema: { type: string } }
+        - { name: membresia, in: query, schema: { type: string, enum: [Activa, Inactiva] } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+        '400': { $ref: '#/components/responses/PeticionInvalida' }
+
+  /socios/{id}:
+    get:
+      tags: [Socios]
+      summary: Consultar un socio
+      description: 'Todos los roles. El socio solo puede consultar su propio registro.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Socios]
+      summary: Modificar un socio
+      description: 'Roles: administrador y socio. El socio solo puede cambiar su teléfono.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SocioCambios' }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Socios]
+      summary: Eliminar un socio
+      description: 'Rol: administrador. Si el socio tiene historial responde 409 y se debe desactivar su usuario.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /socios/{id}/membresia-actual:
+    get:
+      tags: [Socios]
+      summary: Membresía vigente del socio
+      description: 'Todos los roles. `data` es null si no tiene membresía vigente.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /socios/foto/{id}:
+    patch:
+      tags: [Socios]
+      summary: Cambiar la foto del socio
+      description: 'Roles: administrador y socio. Imagen PNG, JPEG o WEBP en base64, máximo 2 MB.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [foto]
+              properties:
+                foto: { type: string, example: 'data:image/jpeg;base64,/9j/4AAQ...' }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /entrenadores:
+    get:
+      tags: [Entrenadores]
+      summary: Listar entrenadores
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Entrenadores]
+      summary: Registrar un entrenador y su usuario
+      description: 'Rol: administrador.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntrenadorNuevo' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /entrenadores/filter/{offset}/{limit}:
+    get:
+      tags: [Entrenadores]
+      summary: Buscar entrenadores con paginación
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: disciplina, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /entrenadores/{id}:
+    get:
+      tags: [Entrenadores]
+      summary: Consultar un entrenador
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Entrenadores]
+      summary: Modificar un entrenador
+      description: 'Roles: administrador y entrenador (solo su propio perfil).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntrenadorCambios' }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Entrenadores]
+      summary: Eliminar un entrenador
+      description: 'Rol: administrador. Responde 409 si tiene clases o rutinas asignadas.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /planes:
+    get:
+      tags: [Planes]
+      summary: Listar planes de membresía
+      parameters:
+        - { name: activos, in: query, schema: { type: integer, enum: [0, 1] } }
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Planes]
+      summary: Crear un plan
+      description: 'Rol: administrador.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Plan' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /planes/{id}:
+    get:
+      tags: [Planes]
+      summary: Consultar un plan
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Planes]
+      summary: Modificar un plan
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Plan' }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Planes]
+      summary: Eliminar un plan
+      description: 'Rol: administrador. Responde 409 si ya hay membresías con ese plan.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /membresias:
+    get:
+      tags: [Membresías]
+      summary: Listar membresías
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Membresías]
+      summary: Vender una membresía
+      description: 'Rol: administrador. Registra la membresía y su pago.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [socio_id, plan_id, metodo]
+              properties:
+                socio_id: { type: integer, example: 2 }
+                plan_id: { type: integer, example: 1 }
+                metodo: { $ref: '#/components/schemas/MetodoPago' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /membresias/filter/{offset}/{limit}:
+    get:
+      tags: [Membresías]
+      summary: Buscar membresías con paginación
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: socio, in: query, schema: { type: string } }
+        - { name: estado, in: query, schema: { type: string, enum: [Activa, Vencida, Cancelada] } }
+        - { name: plan_id, in: query, schema: { type: integer } }
+        - { name: vence_en, in: query, description: Membresías que vencen en los próximos N días, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /membresias/socio/{id}:
+    get:
+      tags: [Membresías]
+      summary: Membresías de un socio
+      description: 'Roles: administrador y socio (solo las propias).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /membresias/{id}:
+    get:
+      tags: [Membresías]
+      summary: Consultar una membresía
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /membresias/renovar/{id}:
+    post:
+      tags: [Membresías]
+      summary: Renovar una membresía
+      description: 'Rol: administrador. La nueva membresía empieza al vencer la actual.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [metodo]
+              properties:
+                metodo: { $ref: '#/components/schemas/MetodoPago' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /membresias/cancel/{id}:
+    patch:
+      tags: [Membresías]
+      summary: Cancelar una membresía
+      description: 'Rol: administrador. Las membresías no se borran para conservar el historial de pagos.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /pagos:
+    get:
+      tags: [Pagos]
+      summary: Listar pagos
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+
+  /pagos/filter/{offset}/{limit}:
+    get:
+      tags: [Pagos]
+      summary: Buscar pagos con paginación
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - { name: metodo, in: query, schema: { $ref: '#/components/schemas/MetodoPago' } }
+        - { name: socio, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /pagos/membresia/{id}:
+    get:
+      tags: [Pagos]
+      summary: Pagos de una membresía
+      description: 'Roles: administrador y socio (solo los propios).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /pagos/{id}:
+    get:
+      tags: [Pagos]
+      summary: Consultar un pago
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /clases:
+    get:
+      tags: [Clases]
+      summary: Listar clases del horario
+      description: 'Todos los roles. Entrenador y socio solo ven las clases activas.'
+      parameters:
+        - { name: activas, in: query, schema: { type: integer, enum: [0, 1] } }
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Clases]
+      summary: Crear una clase
+      description: 'Rol: administrador. Horario entre 05:00 y 22:00, duración de 30 a 180 minutos.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Clase' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /clases/filter/{offset}/{limit}:
+    get:
+      tags: [Clases]
+      summary: Buscar clases con paginación
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: disciplina, in: query, schema: { type: string } }
+        - { name: entrenador, in: query, schema: { type: string } }
+        - { name: dia_semana, in: query, schema: { type: integer, minimum: 1, maximum: 7 } }
+        - { name: activa, in: query, schema: { type: integer, enum: [0, 1] } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /clases/{id}:
+    get:
+      tags: [Clases]
+      summary: Consultar una clase
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Clases]
+      summary: Modificar una clase
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Clase' }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Clases]
+      summary: Eliminar una clase
+      description: 'Rol: administrador. Responde 409 si ya tiene reservas.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /clases/{id}/reservas:
+    get:
+      tags: [Clases]
+      summary: Inscritos de una clase
+      description: 'Roles: administrador y entrenador (solo sus clases).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - { name: fecha, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /reservas:
+    get:
+      tags: [Reservas]
+      summary: Listar reservas
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Reservas]
+      summary: Reservar un cupo en una clase
+      description: 'Roles: administrador y socio. Al socio se le toma el id del token. Hasta 14 días de anticipación.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clase_id, fecha_clase]
+              properties:
+                socio_id: { type: integer, description: Solo lo envía el administrador }
+                clase_id: { type: integer, example: 3 }
+                fecha_clase: { type: string, format: date, example: '2026-12-03' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /reservas/filter/{offset}/{limit}:
+    get:
+      tags: [Reservas]
+      summary: Buscar reservas con paginación
+      description: 'Roles: administrador y entrenador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: fecha, in: query, schema: { type: string, format: date } }
+        - { name: clase_id, in: query, schema: { type: integer } }
+        - { name: socio, in: query, schema: { type: string } }
+        - { name: estado, in: query, schema: { type: string, enum: [Reservada, Asistió, Cancelada] } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /reservas/socio/{id}:
+    get:
+      tags: [Reservas]
+      summary: Reservas de un socio
+      description: 'Roles: administrador y socio (solo las propias).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /reservas/{id}:
+    get:
+      tags: [Reservas]
+      summary: Consultar una reserva
+      description: 'Roles: administrador y socio (solo las propias).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /reservas/cancel/{id}:
+    patch:
+      tags: [Reservas]
+      summary: Cancelar una reserva
+      description: 'Roles: administrador y socio (solo las propias).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /asistencias:
+    get:
+      tags: [Asistencias]
+      summary: Listar asistencias
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+
+  /asistencias/filter/{offset}/{limit}:
+    get:
+      tags: [Asistencias]
+      summary: Buscar asistencias con paginación
+      description: 'Roles: administrador y entrenador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: fecha, in: query, schema: { type: string, format: date } }
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - { name: socio, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /asistencias/socio/{id}:
+    get:
+      tags: [Asistencias]
+      summary: Asistencias de un socio
+      description: 'Roles: administrador y socio (solo las propias).'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /asistencias/{id}:
+    get:
+      tags: [Asistencias]
+      summary: Consultar una asistencia
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /asistencias/checkin:
+    post:
+      tags: [Asistencias]
+      summary: Registrar la entrada al gimnasio
+      description: 'Roles: administrador (por cédula o id) y socio (su propia entrada). Requiere membresía vigente.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cedula: { type: string, example: '1-0234-0567' }
+                socio_id: { type: integer }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /rutinas:
+    get:
+      tags: [Rutinas]
+      summary: Listar rutinas
+      description: 'Roles: administrador y entrenador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Rutinas]
+      summary: Asignar una rutina a un socio
+      description: 'Roles: administrador y entrenador. Al entrenador se le toma el id del token.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Rutina' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /rutinas/filter/{offset}/{limit}:
+    get:
+      tags: [Rutinas]
+      summary: Buscar rutinas con paginación
+      description: 'Roles: administrador y entrenador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: socio, in: query, schema: { type: string } }
+        - { name: entrenador_id, in: query, schema: { type: integer } }
+        - { name: estado, in: query, schema: { type: string, enum: [Activa, Finalizada] } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /rutinas/socio/{id}:
+    get:
+      tags: [Rutinas]
+      summary: Rutinas de un socio
+      description: 'Todos los roles; el socio solo ve las propias.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /rutinas/socio/{id}/activa:
+    get:
+      tags: [Rutinas]
+      summary: Rutina activa de un socio
+      description: 'Todos los roles; el socio solo ve la propia.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /rutinas/{id}:
+    get:
+      tags: [Rutinas]
+      summary: Consultar una rutina con sus ejercicios
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Rutinas]
+      summary: Modificar una rutina
+      description: 'Roles: administrador y entrenador dueño de la rutina. No cambia el socio.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Rutina' }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/Validacion' }
+    delete:
+      tags: [Rutinas]
+      summary: Eliminar una rutina
+      description: 'Roles: administrador y entrenador dueño de la rutina.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /rutinas/finalizar/{id}:
+    patch:
+      tags: [Rutinas]
+      summary: Finalizar una rutina
+      description: 'Roles: administrador y entrenador dueño de la rutina.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+    post:
+      tags: [Usuarios]
+      summary: Crear un administrador
+      description: 'Rol: administrador. Socios y entrenadores se crean desde sus propios módulos.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, nombre_completo, password]
+              properties:
+                username: { $ref: '#/components/schemas/Username' }
+                nombre_completo: { type: string, example: Laura Vargas Solano }
+                password: { $ref: '#/components/schemas/Password' }
+      responses:
+        '201': { $ref: '#/components/responses/Creado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /usuarios/filter/{offset}/{limit}:
+    get:
+      tags: [Usuarios]
+      summary: Buscar usuarios con paginación
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: username, in: query, schema: { type: string } }
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: rol_id, in: query, schema: { type: integer, enum: [1, 2, 3] } }
+        - { name: activo, in: query, schema: { type: integer, enum: [0, 1] } }
+      responses:
+        '200': { $ref: '#/components/responses/Paginada' }
+
+  /usuarios/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Consultar un usuario
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /usuarios/estado/{id}:
+    patch:
+      tags: [Usuarios]
+      summary: Activar o desactivar un usuario
+      description: 'Rol: administrador. Un administrador no puede desactivarse a sí mismo.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [activo]
+              properties:
+                activo: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /usuarios/reset-password/{id}:
+    patch:
+      tags: [Usuarios]
+      summary: Restablecer la contraseña de un usuario
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { $ref: '#/components/schemas/Password' }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /reportes/dashboard:
+    get:
+      tags: [Reportes]
+      summary: Indicadores del dashboard
+      description: 'Rol: administrador.'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+
+  /reportes/ingresos:
+    get:
+      tags: [Reportes]
+      summary: Ingresos por período y plan
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - { name: plan_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '422': { $ref: '#/components/responses/Validacion' }
+
+  /reportes/membresias:
+    get:
+      tags: [Reportes]
+      summary: Estado de las membresías a una fecha de corte
+      description: 'Rol: administrador.'
+      parameters:
+        - { name: fecha_corte, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+
+  /reportes/asistencia:
+    get:
+      tags: [Reportes]
+      summary: Asistencia por día y hora
+      description: 'Rol: administrador.'
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+
+  /reportes/ocupacion:
+    get:
+      tags: [Reportes]
+      summary: Ocupación de las clases
+      description: 'Roles: administrador y entrenador. El entrenador solo ve sus clases.'
+      parameters:
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+        - { name: disciplina_id, in: query, schema: { type: integer } }
+        - { name: entrenador_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+
+  /disciplinas:
+    get:
+      tags: [Catálogos]
+      summary: Listar disciplinas
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+
+  /disciplinas/{id}:
+    get:
+      tags: [Catálogos]
+      summary: Consultar una disciplina
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /ejercicios:
+    get:
+      tags: [Catálogos]
+      summary: Listar ejercicios
+      parameters:
+        - { name: grupo, in: query, description: Grupo muscular, schema: { type: string } }
+        - { name: nombre, in: query, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Lista' }
+
+  /ejercicios/{id}:
+    get:
+      tags: [Catálogos]
+      summary: Consultar un ejercicio
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { $ref: '#/components/responses/Dato' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Offset:
+      name: offset
+      in: path
+      required: true
+      description: Cantidad de registros que se saltan
+      schema: { type: integer, minimum: 0, example: 0 }
+    Limit:
+      name: limit
+      in: path
+      required: true
+      description: Cantidad de registros por página (1 a 100)
+      schema: { type: integer, minimum: 1, maximum: 100, example: 10 }
+    Desde:
+      name: desde
+      in: query
+      schema: { type: string, format: date, example: '2026-11-01' }
+    Hasta:
+      name: hasta
+      in: query
+      schema: { type: string, format: date, example: '2026-11-30' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    ErroresValidacion:
+      type: object
+      properties:
+        errors:
+          type: object
+          additionalProperties: { type: string }
+          example:
+            telefono: El teléfono debe tener el formato 0000-0000.
+    Tokens:
+      type: object
+      properties:
+        token: { type: string, description: JWT de acceso }
+        tkRef: { type: string, description: Token de refresco }
+        expira_en: { type: integer, example: 3600 }
+        usuario:
+          type: object
+          properties:
+            id: { type: integer }
+            username: { type: string }
+            rol_id: { type: integer }
+            perfil_id: { type: integer, nullable: true }
+            nombre: { type: string }
+    Paginacion:
+      type: object
+      properties:
+        offset: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+    Username:
+      type: string
+      pattern: '^[a-z0-9._]{4,30}$'
+      example: cmora
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 64
+      description: Mayúscula, minúscula y número, sin espacios
+      example: Gimnasio2026
+    Telefono:
+      type: string
+      pattern: '^[2-8]\d{3}-\d{4}$'
+      example: 8888-1234
+    MetodoPago:
+      type: string
+      enum: [Efectivo, Tarjeta, Sinpe]
+    SocioNuevo:
+      type: object
+      required: [cedula, nombre_completo, fecha_nacimiento, username, password]
+      properties:
+        cedula: { type: string, example: '1-0234-0567' }
+        nombre_completo: { type: string, example: Carlos Mora Jiménez }
+        fecha_nacimiento: { type: string, format: date, example: '1998-04-15' }
+        telefono: { $ref: '#/components/schemas/Telefono' }
+        username: { $ref: '#/components/schemas/Username' }
+        password: { $ref: '#/components/schemas/Password' }
+    SocioCambios:
+      type: object
+      properties:
+        cedula: { type: string }
+        nombre_completo: { type: string }
+        fecha_nacimiento: { type: string, format: date }
+        telefono: { $ref: '#/components/schemas/Telefono' }
+    EntrenadorNuevo:
+      type: object
+      required: [nombre_completo, disciplina_id, username, password]
+      properties:
+        nombre_completo: { type: string, example: Andrea Soto Rojas }
+        disciplina_id: { type: integer, example: 1 }
+        certificacion: { type: string, example: Entrenadora personal certificada }
+        telefono: { $ref: '#/components/schemas/Telefono' }
+        username: { $ref: '#/components/schemas/Username' }
+        password: { $ref: '#/components/schemas/Password' }
+    EntrenadorCambios:
+      type: object
+      properties:
+        nombre_completo: { type: string }
+        disciplina_id: { type: integer }
+        certificacion: { type: string }
+        telefono: { $ref: '#/components/schemas/Telefono' }
+    Plan:
+      type: object
+      required: [nombre, duracion_dias, precio]
+      properties:
+        nombre: { type: string, example: Mensual }
+        duracion_dias: { type: integer, minimum: 1, maximum: 730, example: 30 }
+        precio: { type: number, example: 25000 }
+        activo: { type: boolean, example: true }
+    Clase:
+      type: object
+      required: [disciplina_id, entrenador_id, dia_semana, hora_inicio, hora_fin, cupo_maximo]
+      properties:
+        disciplina_id: { type: integer, example: 2 }
+        entrenador_id: { type: integer, example: 1 }
+        dia_semana: { type: integer, minimum: 1, maximum: 7, description: 1 = lunes, example: 1 }
+        hora_inicio: { type: string, example: '06:00' }
+        hora_fin: { type: string, example: '07:00' }
+        cupo_maximo: { type: integer, minimum: 1, maximum: 100, example: 20 }
+        sala: { type: string, example: Sala 1 }
+        activa: { type: boolean, example: true }
+    Rutina:
+      type: object
+      required: [socio_id, nombre, fecha_inicio, ejercicios]
+      properties:
+        socio_id: { type: integer, example: 2 }
+        entrenador_id: { type: integer, description: Solo lo envía el administrador }
+        nombre: { type: string, example: Fuerza inicial }
+        objetivo: { type: string, example: Ganar fuerza en tren superior }
+        fecha_inicio: { type: string, format: date, example: '2026-12-01' }
+        fecha_fin: { type: string, format: date, example: '2027-01-31' }
+        ejercicios:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [ejercicio_id, dia_semana, series, repeticiones]
+            properties:
+              ejercicio_id: { type: integer, example: 1 }
+              dia_semana: { type: integer, minimum: 1, maximum: 7, example: 1 }
+              series: { type: integer, minimum: 1, maximum: 10, example: 4 }
+              repeticiones: { type: integer, minimum: 1, maximum: 100, example: 10 }
+              peso_kg: { type: number, minimum: 0, maximum: 500, example: 40 }
+              notas: { type: string, maxLength: 255 }
+
+  responses:
+    Dato:
+      description: Registro solicitado
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data: { type: object }
+    Lista:
+      description: Lista de registros
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items: { type: object }
+    ListaSocios:
+      description: Lista de socios sin foto
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items: { type: object }
+    Paginada:
+      description: Página de resultados
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: array
+                items: { type: object }
+              pagination: { $ref: '#/components/schemas/Paginacion' }
+    Creado:
+      description: Registro creado
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+              data: { type: object }
+    Mensaje:
+      description: Operación realizada
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+    PeticionInvalida:
+      description: Parámetros de paginación o cuerpo JSON inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoAutenticado:
+      description: Token ausente, vencido o sesión cerrada
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Prohibido:
+      description: El rol no tiene permiso o el recurso es de otro socio
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoEncontrado:
+      description: El registro no existe
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflicto:
+      description: Dato duplicado o regla de negocio que impide la operación
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Validacion:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErroresValidacion' }
+    SinDatos:
+      description: La capa de datos no responde
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

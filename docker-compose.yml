@@ -52,6 +52,16 @@ services:
     ports:
       - 9091:80
 
+  webpresentacion:
+    container_name: gym_presentacion
+    build:
+      context: ./Presentation
+      dockerfile: ./Dockerfile
+    depends_on:
+      - webnegocio
+    ports:
+      - 8080:80
+
 secrets:
   db_password:
     file: ./db_password.txt
