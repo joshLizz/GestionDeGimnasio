@@ -3,4 +3,4 @@ db_password.txt
 **/.env
 **/vendor
 **/node_modules
-docs
+
